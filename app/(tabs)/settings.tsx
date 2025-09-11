@@ -60,7 +60,7 @@ export default function SettingsScreen() {
       >
         <Text style={{ color: theme.colors.subtext, marginBottom: theme.spacing(1) }}>Signed in as</Text>
         <TextInput
-          value={email}
+          value={email} 
           onChangeText={setEmail}
           placeholder="Email"
           placeholderTextColor={theme.colors.subtext}

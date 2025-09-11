@@ -12,8 +12,9 @@ export default function TabsLayout() {
       <Tabs
         screenOptions={{
           headerTitleAlign: 'center',
-          tabBarActiveTintColor: '#1e1e1eff', // active color (blue for iOS style)
-          tabBarInactiveTintColor: '#c9c9ddff', // inactive gray
+          tabBarStyle: { backgroundColor: '#ffffffff' },
+          tabBarActiveTintColor: '#000000ff', // active color (black)
+          tabBarInactiveTintColor: '#a5a5a5ff', // inactive gray
         }}
       >
         <Tabs.Screen

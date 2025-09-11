@@ -1,0 +1,101 @@
+import { Link, useRouter } from 'expo-router';
+import { Pressable, Text, TextInput, View, KeyboardAvoidingView, Platform, Alert } from 'react-native';
+import { useAuth } from '../../src/context/AuthContext';
+import { theme } from '../../src/theme';
+import BrandHeader from '../../src/components/BrandHeader';
+import { useState } from 'react';
+
+export default function SignIn() {
+  const router = useRouter();
+  const { signIn } = useAuth();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function handleSignIn() {
+    try {
+      setBusy(true);
+      await signIn(email, password);
+      router.replace('/(tabs)/accounts');
+    } catch (e: any) {
+      Alert.alert('Sign in failed', e?.message ?? 'Please check your credentials');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <View style={{ flex: 1, backgroundColor: theme.colors.bg }}>
+      <KeyboardAvoidingView
+        behavior={Platform.select({ ios: 'padding', android: undefined })}
+        style={{ flex: 1, padding: theme.spacing(2), justifyContent: 'center' }}
+      >
+        <BrandHeader subtitle="FINANCE FOR ME" />
+
+        <View style={{ gap: theme.spacing(1.5) }}>
+          <TextInput
+            value={email}
+            onChangeText={setEmail}
+            placeholder="Email"
+            placeholderTextColor={theme.colors.subtext}
+            keyboardAppearance="dark"
+            autoCapitalize="none"
+            keyboardType="email-address"
+            style={{
+              backgroundColor: theme.colors.inputBg,
+              borderColor: theme.colors.inputBorder,
+              borderWidth: 1,
+              borderRadius: theme.radius.lg,
+              paddingHorizontal: theme.spacing(2),
+              paddingVertical: theme.spacing(1.75),
+              color: theme.colors.text,
+            }}
+          />
+          <TextInput
+            value={password}
+            onChangeText={setPassword}
+            placeholder="Password"
+            placeholderTextColor={theme.colors.subtext}
+            keyboardAppearance="dark"
+            secureTextEntry
+            style={{
+              backgroundColor: theme.colors.inputBg,
+              borderColor: theme.colors.inputBorder,
+              borderWidth: 1,
+              borderRadius: theme.radius.lg,
+              paddingHorizontal: theme.spacing(2),
+              paddingVertical: theme.spacing(1.75),
+              color: theme.colors.text,
+            }}
+          />
+        </View>
+
+        <Pressable
+          onPress={handleSignIn}
+          disabled={busy}
+          style={{
+            marginTop: theme.spacing(2),
+            backgroundColor: theme.colors.card,
+            borderRadius: theme.radius.xl,
+            paddingVertical: theme.spacing(1.75),
+            borderWidth: 1,
+            borderColor: theme.colors.accent,
+            opacity: busy ? 0.6 : 1,
+          }}
+        >
+          <Text style={{ color: theme.colors.primary, textAlign: 'center', fontWeight: '700', letterSpacing: 0.5 }}>
+            {busy ? 'Signing in…' : 'Sign In'}
+          </Text>
+        </Pressable>
+
+        <View style={{ marginTop: theme.spacing(2), alignItems: 'center' }}>
+          <Link href="/(auth)/signup">
+            <Text style={{ color: theme.colors.subtext }}>
+              No account? <Text style={{ color: theme.colors.text, fontWeight: '600' }}>Create one →</Text>
+            </Text>
+          </Link>
+        </View>
+      </KeyboardAvoidingView>
+    </View>
+  );
+}

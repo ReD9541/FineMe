@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import AuthGate from '../../src/components/AuthGate';
+import { theme } from '../../src/theme';
 
 function Gate({ children }: { children: React.ReactNode }) {
   return <AuthGate>{children}</AuthGate>;
@@ -10,13 +11,30 @@ export default function TabsLayout() {
   return (
     <Gate>
       <Tabs
+        initialRouteName="home"  // <- Home opens first
         screenOptions={{
-          headerTitleAlign: 'center',
-          tabBarStyle: { backgroundColor: '#ffffffff' },
-          tabBarActiveTintColor: '#000000ff', // active color (black)
-          tabBarInactiveTintColor: '#a5a5a5ff', // inactive gray
+          headerShown: false,
+          tabBarStyle: {
+            backgroundColor: theme.colors.card,
+            borderTopColor: theme.colors.inputBorder,
+            height: 80,
+            paddingBottom: 20,
+            paddingTop: 6,
+          },
+          tabBarActiveTintColor: theme.colors.text,
+          tabBarInactiveTintColor: theme.colors.subtext,
+          tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
         }}
       >
+        <Tabs.Screen
+          name="home"
+          options={{
+            title: 'Home',
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="diamond-outline" size={size} color={color} />
+            ),
+          }}
+        />
         <Tabs.Screen
           name="accounts"
           options={{
@@ -31,7 +49,7 @@ export default function TabsLayout() {
           options={{
             title: 'Add',
             tabBarIcon: ({ color, size }) => (
-              <Ionicons name="add-circle-outline" size={size} color={color} />
+              <Ionicons name="add-circle-outline" size={size + 2} color={color} />
             ),
           }}
         />
@@ -53,15 +71,7 @@ export default function TabsLayout() {
             ),
           }}
         />
-        <Tabs.Screen
-          name="settings"
-          options={{
-            title: 'Settings',
-            tabBarIcon: ({ color, size }) => (
-              <Ionicons name="settings-outline" size={size} color={color} />
-            ),
-          }}
-        />
+        {/* Settings tab removed — it’s now a pushed screen */}
       </Tabs>
     </Gate>
   );

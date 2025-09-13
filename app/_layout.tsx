@@ -5,11 +5,12 @@ import { AuthProvider } from '../src/context/AuthContext';
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <StatusBar style="light" /> 
+      <StatusBar style="auto" />
       <Stack screenOptions={{ headerShown: false }}>
-        {/* These are group folders, not literal routes */}
-        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(tabs)" />
+        {/* NEW: settings is pushed on top of tabs */}
+        <Stack.Screen name="settings" options={{ presentation: 'card', headerShown: false }} />
       </Stack>
     </AuthProvider>
   );

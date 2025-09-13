@@ -1,13 +1,15 @@
+// Single source of truth
 export const theme = {
   colors: {
-    bg: '#101010',        // near-black background
-    card: '#171717',      // panels/cards
-    text: '#FFFFFF',      // primary text
-    subtext: '#B5B5B5',   // muted text
-    accent: '#CFCFCF',    // light gray accents/dividers
-    primary: '#FFFFFF',   // CTA text (on dark)
-    inputBg: '#1E1E1E',
-    inputBorder: '#2B2B2B',
+    bg: '#111111',
+    text: '#fafafa',
+    subtext: '#9e9e9e',
+    card: '#1a1a1a',
+    inputBg: '#121212',
+    inputBorder: '#2a2a2a',
+    primary: '#ffffff',
+    accent: '#f7e56a',
+    accentBg: '#f7e56a',
   },
   radius: {
     lg: 14,
@@ -15,3 +17,4 @@ export const theme = {
   },
   spacing: (n: number) => n * 8,
 };
+export type Theme = typeof theme;

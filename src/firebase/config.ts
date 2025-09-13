@@ -1,10 +1,12 @@
-import { initializeApp, getApps, getApp } from 'firebase/app';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getApp, getApps, initializeApp } from 'firebase/app';
 import {
-  initializeAuth,
   getAuth,
   getReactNativePersistence,
+  initializeAuth,
+  type Auth,
 } from 'firebase/auth';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getFirestore } from 'firebase/firestore';
 
 const firebaseConfig = {
   apiKey: process.env.EXPO_PUBLIC_FB_API_KEY!,
@@ -17,11 +19,17 @@ const firebaseConfig = {
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
-// React Native persistence (works in Expo)
+// Always initialize Auth with AsyncStorage persistence exactly once
+let auth: Auth;
+if (getApps().length === 0) {
+  // First time → initialize with persistence
+  auth = initializeAuth(app, {
+    persistence: getReactNativePersistence(AsyncStorage),
+  });
+} else {
+  // App already initialized → reuse the existing Auth instance
+  auth = getAuth(app);
+}
 
-let auth = getApps().length
-  ? getAuth()
-  : initializeAuth(app, {
-      persistence: getReactNativePersistence(AsyncStorage) as unknown as any,
-    });
+export const db = getFirestore(app);
 export { app, auth };

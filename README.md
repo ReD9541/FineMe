@@ -1,50 +1,44 @@
-# Welcome to your Expo app 👋
+# FinMe
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+"Finance for me": a budgeting app for Android, iPhone and the web, built with Expo and Firebase.
 
-## Get started
+## What it does
 
-1. Install dependencies
+- **Accounts:** bank, cash, card and other accounts, with balances, transfers between them and a primary account.
+- **Transactions:** expenses, income and savings, each with a category, note and date. Search, filter and sort them.
+- **Subscriptions:** add the ones that repeat weekly, monthly or yearly.
+- **Reports:** totals for this month, the last 7, 30 or 90 days, or dates you choose.
+- **Sign-in:** email and password, with email verification and password reset.
 
-   ```bash
-   npm install
-   ```
+Amounts show in Australian dollars unless you set another currency in Settings.
 
-2. Start the app
+## Built with
 
-   ```bash
-   npx expo start
-   ```
+TypeScript, React Native, Expo SDK 54 with Expo Router, Firebase Authentication and Cloud Firestore.
 
-In the output, you'll find options to open the app in a
+## Run it
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+You need Node.js and a Firebase project with email sign-in and Firestore turned on.
 
 ```bash
-npm run reset-project
+git clone https://github.com/ReD9541/FineMe.git
+cd FineMe
+npm install
+cp .env.example .env
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+Fill in `.env` with your Firebase project's web app settings, then start it:
 
-## Learn more
+```bash
+npx expo start
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+## Where things are
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| Folder | What's in it |
+|---|---|
+| `app/(auth)` | Sign in and sign up |
+| `app/(tabs)` | Home, accounts, add, transactions, reports |
+| `src/features` | Reading and writing accounts, categories and the profile |
+| `src/context` | Who is signed in |
+| `src/firebase` | The Firebase connection |

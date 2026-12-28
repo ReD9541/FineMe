@@ -5,6 +5,7 @@ import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-nativ
 
 import { useAuth } from '../src/context/AuthContext';
 import { updateUserProfile, useUserProfile } from '../src/features/user/profile';
+import LookPicker from '../src/components/LookPicker';
 import Page from '../src/components/Page';
 import { useTheme } from '../src/theme';
 
@@ -82,6 +83,7 @@ export default function SettingsScreen() {
             contentContainerStyle={{ paddingHorizontal: theme.spacing(2), paddingBottom: theme.spacing(4), gap: theme.spacing(1.25) }}
             keyboardShouldPersistTaps="handled"
           >
+            <LookPicker />
             {loading ? (
               <Text style={{ color: theme.colors.subtext }}>Loading profile…</Text>
             ) : (

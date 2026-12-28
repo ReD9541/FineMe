@@ -220,18 +220,18 @@ export default function ReportsScreen() {
                 </Text>
                 <Text style={{ color: theme.colors.subtext, marginLeft: 8 }}>= income − expenses</Text>
               </View>
-              <View style={{ flexDirection: 'row', gap: 16, marginTop: 10 }}>
-                <View style={{ flex: 1 }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 10 }}>
+                <View style={{ flexGrow: 1 }}>
                   <Text style={{ color: theme.colors.subtext }}>Income</Text>
-                  <Text style={{ color: theme.colors.text, fontSize: 18, fontFamily: theme.font.bold }}>{formatMoney(sums.income, profile?.currency)}</Text>
+                  <Text style={{ color: theme.colors.text, fontSize: 16, fontFamily: theme.font.bold }}>{formatMoney(sums.income, profile?.currency)}</Text>
                 </View>
-                <View style={{ flex: 1 }}>
+                <View style={{ flexGrow: 1 }}>
                   <Text style={{ color: theme.colors.subtext }}>Expenses</Text>
-                  <Text style={{ color: theme.colors.text, fontSize: 18, fontFamily: theme.font.bold }}>{formatMoney(sums.expense, profile?.currency)}</Text>
+                  <Text style={{ color: theme.colors.text, fontSize: 16, fontFamily: theme.font.bold }}>{formatMoney(sums.expense, profile?.currency)}</Text>
                 </View>
-                <View style={{ flex: 1 }}>
+                <View style={{ flexGrow: 1 }}>
                   <Text style={{ color: theme.colors.subtext }}>Avg daily spend</Text>
-                  <Text style={{ color: theme.colors.text, fontSize: 18, fontFamily: theme.font.bold }}>{formatMoney(sums.avgDailySpend, profile?.currency)}</Text>
+                  <Text style={{ color: theme.colors.text, fontSize: 16, fontFamily: theme.font.bold }}>{formatMoney(sums.avgDailySpend, profile?.currency)}</Text>
                 </View>
               </View>
             </GlassCard>

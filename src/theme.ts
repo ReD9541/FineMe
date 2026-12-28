@@ -35,9 +35,6 @@ export function makeTheme(look: Look, dark: boolean) {
 }
 export type Theme = ReturnType<typeof makeTheme>;
 
-/** The old fixed colours, used by screens that have not been restyled yet. */
-export const theme = makeTheme('contract', true);
-
 type Choice = { look: Look; tone: Tone; setLook: (l: Look) => void; setTone: (t: Tone) => void };
 const Ctx = createContext<(Theme & Choice) | null>(null);
 const LOOK = 'finme:look';

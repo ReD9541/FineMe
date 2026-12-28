@@ -1,10 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
-  ImageBackground,
   Modal,
   Platform,
   Pressable,
@@ -13,10 +11,10 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import GlassCard from '../../src/components/GlassCard';
-import { theme } from '../../src/theme';
+import Page from '../../src/components/Page';
+import { useTheme } from '../../src/theme';
 
 import { useAuth } from '../../src/context/AuthContext';
 import { useAccounts } from '../../src/features/accounts/accounts';
@@ -34,7 +32,6 @@ import {
 } from 'firebase/firestore';
 import { db } from '../../src/firebase/config';
 
-const BG = require('../../assets/images/backgroud.jpg') as any;
 
 type Tx = {
   id: string;
@@ -118,6 +115,7 @@ function Dropdown<T extends string>({
   onChange: (v: T) => void;
   style?: any;
 }) {
+  const theme = useTheme();
   const [open, setOpen] = useState(false);
   const cur = options.find(o => o.value === value)?.label ?? label;
   return (
@@ -132,9 +130,9 @@ function Dropdown<T extends string>({
             paddingVertical: 10,
             paddingHorizontal: 12,
             borderRadius: 10,
-            backgroundColor: 'rgba(0,0,0,0.35)',
+            backgroundColor: theme.colors.inputBg,
             borderWidth: 1,
-            borderColor: 'rgba(255,255,255,0.18)',
+            borderColor: theme.colors.track,
           },
           style,
         ]}
@@ -151,10 +149,10 @@ function Dropdown<T extends string>({
           <Pressable
             onPress={(e) => e.stopPropagation()}
             style={{
-              backgroundColor: 'rgba(18,18,18,0.9)',
+              backgroundColor: theme.colors.card,
               borderRadius: 16,
               borderWidth: 1,
-              borderColor: 'rgba(255,255,255,0.22)',
+              borderColor: theme.colors.track,
               overflow: 'hidden',
             }}
           >
@@ -166,8 +164,8 @@ function Dropdown<T extends string>({
                   paddingVertical: 14,
                   paddingHorizontal: 16,
                   borderTopWidth: idx === 0 ? 0 : 1,
-                  borderColor: 'rgba(255,255,255,0.12)',
-                  backgroundColor: value === opt.value ? 'rgba(255,255,255,0.08)' : 'transparent',
+                  borderColor: theme.colors.track,
+                  backgroundColor: value === opt.value ? theme.colors.selected : 'transparent',
                 }}
               >
                 <Text style={{ color: theme.colors.text, fontWeight: value === opt.value ? '700' : '500' }}>
@@ -183,6 +181,7 @@ function Dropdown<T extends string>({
 }
 
 export default function TransactionsScreen() {
+  const theme = useTheme();
   const { user } = useAuth();
   const uid = user?.uid!;
   const { profile } = useUserProfile(uid);
@@ -425,21 +424,19 @@ export default function TransactionsScreen() {
   ];
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: '#000' }}>
-      <ImageBackground source={BG} resizeMode="cover" style={{ flex: 1 }}>
-        <LinearGradient colors={['rgba(0,0,0,0.60)', 'rgba(0,0,0,0.85)']} style={{ flex: 1 }}>
+    <Page>
           <View style={{ padding: theme.spacing(2), paddingBottom: theme.spacing(6), flex: 1 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: theme.spacing(1) }}>
-              <Text style={{ fontSize: 22, fontWeight: '800', color: theme.colors.text, flex: 1 }}>Transactions</Text>
+              <Text style={{ fontSize: 22, fontFamily: theme.font.bold, color: theme.colors.text, flex: 1 }}>Transactions</Text>
               <Pressable
                 onPress={() => setHideAmounts(v => !v)}
-                style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.10)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)', marginRight: 8 }}
+                style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, backgroundColor: theme.colors.cardHigh, borderWidth: 1, borderColor: theme.colors.track, marginRight: 8 }}
               >
                 <Ionicons name={hideAmounts ? 'eye' : 'eye-off'} size={18} color={theme.colors.text} />
               </Pressable>
               <Pressable
                 onPress={() => setShowSearch(v => !v)}
-                style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.10)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}
+                style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, backgroundColor: theme.colors.cardHigh, borderWidth: 1, borderColor: theme.colors.track }}
               >
                 <Ionicons name={showSearch ? 'close' : 'search'} size={18} color={theme.colors.text} />
               </Pressable>
@@ -464,13 +461,13 @@ export default function TransactionsScreen() {
                     placeholderTextColor={theme.colors.subtext}
                     style={{
                       flex: 1,
-                      backgroundColor: 'rgba(0,0,0,0.35)',
+                      backgroundColor: theme.colors.inputBg,
                       color: theme.colors.text,
                       borderRadius: 10,
                       paddingHorizontal: 10,
                       paddingVertical: 10,
                       borderWidth: 1,
-                      borderColor: 'rgba(255,255,255,0.18)',
+                      borderColor: theme.colors.track,
                     }}
                   />
                 </View>
@@ -488,11 +485,11 @@ export default function TransactionsScreen() {
                   keyExtractor={(item) => item.id}
                   stickySectionHeadersEnabled
                   renderSectionHeader={({ section: { title } }) => (
-                    <View style={{ paddingHorizontal: theme.spacing(3), paddingVertical: theme.spacing(1.25), backgroundColor: 'rgba(0,0,0,0.25)' }}>
+                    <View style={{ paddingHorizontal: theme.spacing(3), paddingVertical: theme.spacing(1.25), backgroundColor: theme.colors.card }}>
                       <Text style={{ color: theme.colors.text, fontWeight: '700' }}>{formatDate(title)}</Text>
                     </View>
                   )}
-                  ItemSeparatorComponent={() => (<View style={{ height: 1, backgroundColor: 'rgba(255,255,255,0.10)' }} />)}
+                  ItemSeparatorComponent={() => (<View style={{ height: 1, backgroundColor: theme.colors.cardHigh }} />)}
                   renderItem={({ item }) => {
                     const amt = Number(item.amount || 0);
                     const label = item.note || item.description || item.category || 'Transaction';
@@ -506,7 +503,7 @@ export default function TransactionsScreen() {
                               {item.category ?? '—'} • {accName ?? '—'} • {new Date(item.date ?? '').toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                             </Text>
                           </View>
-                          <Text style={{ color: amt < 0 ? '#ff6b6b' : theme.colors.primary, fontWeight: '700', fontSize: 16 }}>
+                          <Text style={{ color: amt < 0 ? theme.colors.danger : theme.colors.primary, fontWeight: '700', fontSize: 16 }}>
                             {hideAmounts ? (amt < 0 ? '−•••' : '•••') : formatMoney(amt, profile?.currency)}
                           </Text>
                         </View>
@@ -518,25 +515,23 @@ export default function TransactionsScreen() {
               )}
             </GlassCard>
           </View>
-        </LinearGradient>
-      </ImageBackground>
 
       <Modal visible={!!editing} animationType="fade" transparent onRequestClose={() => setEditing(null)}>
         <Pressable onPress={() => setEditing(null)} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 16 }}>
           <Pressable
             onPress={(e) => e.stopPropagation()}
             style={{
-              backgroundColor: 'rgba(18,18,18,0.98)',
+              backgroundColor: theme.colors.card,
               borderRadius: 16,
               borderWidth: 1,
-              borderColor: 'rgba(255,255,255,0.22)',
+              borderColor: theme.colors.track,
               padding: 16,
               maxWidth: 640,
               alignSelf: 'center',
               width: '100%',
             }}
           >
-            <Text style={{ color: theme.colors.text, fontSize: 18, fontWeight: '800', marginBottom: 10 }}>Edit transaction</Text>
+            <Text style={{ color: theme.colors.text, fontSize: 18, fontFamily: theme.font.bold, marginBottom: 10 }}>Edit transaction</Text>
 
             <View style={{ flexDirection: 'row', gap: 8, marginBottom: 10 }}>
               <TextInput
@@ -547,13 +542,13 @@ export default function TransactionsScreen() {
                 placeholderTextColor={theme.colors.subtext}
                 style={{
                   flex: 1,
-                  backgroundColor: 'rgba(0,0,0,0.35)',
+                  backgroundColor: theme.colors.inputBg,
                   color: theme.colors.text,
                   borderRadius: 10,
                   paddingHorizontal: 10,
                   paddingVertical: 10,
                   borderWidth: 1,
-                  borderColor: 'rgba(255,255,255,0.18)',
+                  borderColor: theme.colors.track,
                 }}
               />
               <Dropdown
@@ -603,13 +598,13 @@ export default function TransactionsScreen() {
               placeholder="Note (optional)"
               placeholderTextColor={theme.colors.subtext}
               style={{
-                backgroundColor: 'rgba(0,0,0,0.35)',
+                backgroundColor: theme.colors.inputBg,
                 color: theme.colors.text,
                 borderRadius: 10,
                 paddingHorizontal: 10,
                 paddingVertical: 10,
                 borderWidth: 1,
-                borderColor: 'rgba(255,255,255,0.18)',
+                borderColor: theme.colors.track,
                 marginBottom: 10,
               }}
             />
@@ -617,10 +612,10 @@ export default function TransactionsScreen() {
             <Pressable
               onPress={() => setShowDatePicker(true)}
               style={{
-                backgroundColor: 'rgba(0,0,0,0.35)',
+                backgroundColor: theme.colors.inputBg,
                 borderRadius: 10,
                 borderWidth: 1,
-                borderColor: 'rgba(255,255,255,0.18)',
+                borderColor: theme.colors.track,
                 paddingHorizontal: 10,
                 paddingVertical: 12,
                 marginBottom: 12,
@@ -645,7 +640,7 @@ export default function TransactionsScreen() {
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
               {editing && (
                 <Pressable onPress={() => deleteTx(editing)}>
-                  <Text style={{ color: '#ff6b6b', fontWeight: '700' }}>Delete</Text>
+                  <Text style={{ color: theme.colors.danger, fontWeight: '700' }}>Delete</Text>
                 </Pressable>
               )}
               <View style={{ flexDirection: 'row', gap: 16 }}>
@@ -660,6 +655,6 @@ export default function TransactionsScreen() {
           </Pressable>
         </Pressable>
       </Modal>
-    </SafeAreaView>
+    </Page>
   );
 }

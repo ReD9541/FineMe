@@ -5,6 +5,7 @@ import GlassCard from '../../src/components/GlassCard';
 import { useAuth } from '../../src/context/AuthContext';
 import { useAccounts } from '../../src/features/accounts/accounts';
 import { useCategories } from '../../src/features/categories/useCategories';
+import MonthlyLimits from '../../src/features/limits/MonthlyLimits';
 import { useUserProfile } from '../../src/features/user/profile';
 import { db } from '../../src/firebase/config';
 import Page from '../../src/components/Page';
@@ -251,6 +252,8 @@ export default function ReportsScreen() {
                 <Text style={{ color: theme.colors.subtext, fontSize: 12 }}>{rangeTo.toLocaleDateString()}</Text>
               </View>
             </GlassCard>
+
+            <MonthlyLimits uid={uid} categories={categories} items={items} format={(n) => formatMoney(n, profile?.currency)} />
 
             <GlassCard>
               <Text style={{ color: theme.colors.subtext }}>Spending by category</Text>

@@ -1,18 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
-import { Alert, ImageBackground, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
+import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { useAuth } from '../src/context/AuthContext';
 import { updateUserProfile, useUserProfile } from '../src/features/user/profile';
-import { theme } from '../src/theme';
+import Page from '../src/components/Page';
+import { useTheme } from '../src/theme';
 
-const BG = require('../assets/images/backgroud.jpg') as any;
 
 export default function SettingsScreen() {
+  const theme = useTheme();
   const router = useRouter();
   const { user, resetPassword, signOut } = useAuth();
   const uid = user?.uid;
@@ -58,10 +56,7 @@ export default function SettingsScreen() {
   }
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: '#000' }}>
-      <ImageBackground source={BG} resizeMode="cover" style={{ flex: 1 }}>
-        <LinearGradient colors={['rgba(0,0,0,0.60)', 'rgba(0,0,0,0.85)']} style={{ flex: 1 }}>
-          <StatusBar style="light" translucent backgroundColor="transparent" />
+    <Page>
 
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: theme.spacing(2), paddingBottom: theme.spacing(1), paddingTop: 2 }}>
             <Pressable
@@ -72,15 +67,15 @@ export default function SettingsScreen() {
                 borderRadius: 18,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: 'rgba(255,255,255,0.10)',
+                backgroundColor: theme.colors.cardHigh,
                 borderWidth: 1,
-                borderColor: 'rgba(255,255,255,0.18)',
+                borderColor: theme.colors.track,
               }}
               hitSlop={8}
             >
               <Ionicons name="chevron-back" size={18} color={theme.colors.text} />
             </Pressable>
-            <Text style={{ fontSize: 22, fontWeight: '800', color: theme.colors.text }}>Settings</Text>
+            <Text style={{ fontSize: 22, fontFamily: theme.font.bold, color: theme.colors.text }}>Settings</Text>
           </View>
 
           <ScrollView
@@ -91,7 +86,7 @@ export default function SettingsScreen() {
               <Text style={{ color: theme.colors.subtext }}>Loading profile…</Text>
             ) : (
               <>
-                <View style={{ backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: theme.radius.xl, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', padding: theme.spacing(2) }}>
+                <View style={{ backgroundColor: theme.colors.card, borderRadius: theme.radius.xl, borderWidth: 1, borderColor: theme.colors.track, padding: theme.spacing(2) }}>
                   <Text style={{ color: theme.colors.subtext, marginBottom: 6 }}>Name</Text>
                   <TextInput
                     value={name}
@@ -99,8 +94,8 @@ export default function SettingsScreen() {
                     placeholder="Full name"
                     placeholderTextColor={theme.colors.subtext}
                     style={{
-                      backgroundColor: 'rgba(0,0,0,0.35)',
-                      borderColor: 'rgba(255,255,255,0.22)',
+                      backgroundColor: theme.colors.inputBg,
+                      borderColor: theme.colors.track,
                       borderWidth: 1,
                       borderRadius: theme.radius.lg,
                       padding: theme.spacing(2),
@@ -118,8 +113,8 @@ export default function SettingsScreen() {
                     placeholder="Email"
                     placeholderTextColor={theme.colors.subtext}
                     style={{
-                      backgroundColor: 'rgba(0,0,0,0.35)',
-                      borderColor: 'rgba(255,255,255,0.22)',
+                      backgroundColor: theme.colors.inputBg,
+                      borderColor: theme.colors.track,
                       borderWidth: 1,
                       borderRadius: theme.radius.lg,
                       padding: theme.spacing(2),
@@ -137,8 +132,8 @@ export default function SettingsScreen() {
                     placeholder="AUD"
                     placeholderTextColor={theme.colors.subtext}
                     style={{
-                      backgroundColor: 'rgba(0,0,0,0.35)',
-                      borderColor: 'rgba(255,255,255,0.22)',
+                      backgroundColor: theme.colors.inputBg,
+                      borderColor: theme.colors.track,
                       borderWidth: 1,
                       borderRadius: theme.radius.lg,
                       padding: theme.spacing(2),
@@ -152,7 +147,7 @@ export default function SettingsScreen() {
                     onPress={handleSave}
                     disabled={saving}
                     style={{
-                      backgroundColor: 'rgba(255,255,255,0.10)',
+                      backgroundColor: theme.colors.accent,
                       borderRadius: theme.radius.xl,
                       paddingVertical: theme.spacing(1.5),
                       borderWidth: 1,
@@ -160,19 +155,19 @@ export default function SettingsScreen() {
                       opacity: saving ? 0.6 : 1,
                     }}
                   >
-                    <Text style={{ color: theme.colors.primary, textAlign: 'center', fontWeight: '700' }}>
+                    <Text style={{ color: theme.colors.onAccent, textAlign: 'center', fontWeight: '700' }}>
                       {saving ? 'Saving…' : 'Save changes'}
                     </Text>
                   </Pressable>
                 </View>
 
-                <View style={{ backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: theme.radius.xl, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', padding: theme.spacing(2) }}>
+                <View style={{ backgroundColor: theme.colors.card, borderRadius: theme.radius.xl, borderWidth: 1, borderColor: theme.colors.track, padding: theme.spacing(2) }}>
                   <Text style={{ color: theme.colors.text, fontWeight: '700', marginBottom: theme.spacing(1) }}>Security</Text>
 
                   <Pressable
                     onPress={handleReset}
                     style={{
-                      backgroundColor: 'rgba(255,255,255,0.10)',
+                      backgroundColor: theme.colors.accent,
                       borderRadius: theme.radius.xl,
                       paddingVertical: theme.spacing(1.5),
                       borderWidth: 1,
@@ -180,7 +175,7 @@ export default function SettingsScreen() {
                       marginBottom: theme.spacing(1),
                     }}
                   >
-                    <Text style={{ color: theme.colors.primary, textAlign: 'center', fontWeight: '700' }}>
+                    <Text style={{ color: theme.colors.onAccent, textAlign: 'center', fontWeight: '700' }}>
                       Send password reset email
                     </Text>
                   </Pressable>
@@ -188,11 +183,11 @@ export default function SettingsScreen() {
                   <Pressable
                     onPress={signOut}
                     style={{
-                      backgroundColor: 'rgba(0,0,0,0.35)',
+                      backgroundColor: theme.colors.inputBg,
                       borderRadius: theme.radius.xl,
                       paddingVertical: theme.spacing(1.5),
                       borderWidth: 1,
-                      borderColor: 'rgba(255,255,255,0.22)',
+                      borderColor: theme.colors.track,
                     }}
                   >
                     <Text style={{ color: theme.colors.text, textAlign: 'center', fontWeight: '700' }}>
@@ -203,8 +198,6 @@ export default function SettingsScreen() {
               </>
             )}
           </ScrollView>
-        </LinearGradient>
-      </ImageBackground>
-    </SafeAreaView>
+    </Page>
   );
 }

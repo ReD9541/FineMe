@@ -1,19 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
-import { ImageBackground, Pressable, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import GlassCard from '../../src/components/GlassCard';
 import { useAuth } from '../../src/context/AuthContext';
 import { useAccounts } from '../../src/features/accounts/accounts';
 import { useUserProfile } from '../../src/features/user/profile';
-import { theme } from '../../src/theme';
+import Page from '../../src/components/Page';
+import { useTheme } from '../../src/theme';
 import { collection, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
 import { db } from '../../src/firebase/config';
 
-const BG = require('../../assets/images/backgroud.jpg') as any;
 
 type Tx = {
   id: string;
@@ -46,6 +43,7 @@ function safeISO(d: Date | null | undefined) {
 }
 
 export default function HomeScreen() {
+  const theme = useTheme();
   const router = useRouter();
   const { user } = useAuth();
   const uid = user?.uid!;
@@ -78,19 +76,16 @@ export default function HomeScreen() {
   }, [accounts]);
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: '#000' }}>
-      <ImageBackground source={BG} resizeMode="cover" style={{ flex: 1 }}>
-        <LinearGradient colors={['rgba(0,0,0,0.60)', 'rgba(0,0,0,0.85)']} style={{ flex: 1 }}>
-          <StatusBar style="light" translucent backgroundColor="transparent" />
+    <Page>
 
           <ScrollView contentContainerStyle={{ padding: theme.spacing(2), gap: theme.spacing(3), paddingBottom: theme.spacing(6) }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <Text style={{ color: theme.colors.text, fontSize: 26, fontWeight: '800' }}>
+              <Text style={{ color: theme.colors.text, fontSize: 26, fontFamily: theme.font.bold }}>
                 Hi {profile?.name?.split(' ')[0] ?? 'there'}
               </Text>
               <Pressable
                 onPress={() => router.push('/settings')}
-                style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.10)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}
+                style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.cardHigh, borderWidth: 1, borderColor: theme.colors.track }}
               >
                 <Ionicons name="settings-outline" size={22} color={theme.colors.text} />
               </Pressable>
@@ -104,12 +99,12 @@ export default function HomeScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={hideTotal ? 'Show total balance' : 'Hide total balance'}
                   hitSlop={8}
-                  style={{ paddingHorizontal: 8, paddingVertical: 6, borderRadius: 8, backgroundColor: 'rgba(255,255,255,0.08)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}
+                  style={{ paddingHorizontal: 8, paddingVertical: 6, borderRadius: 8, backgroundColor: theme.colors.card, borderWidth: 1, borderColor: theme.colors.track }}
                 >
                   <Ionicons name={hideTotal ? 'eye' : 'eye-off'} size={18} color={theme.colors.text} />
                 </Pressable>
               </View>
-              <Text style={{ color: theme.colors.text, fontSize: 36, fontWeight: '900', marginTop: 8 }}>
+              <Text style={{ color: theme.colors.text, fontSize: 36, fontFamily: theme.font.bold, marginTop: 8 }}>
                 {hideTotal ? '••••••' : formatMoney(total, profile?.currency)}
               </Text>
             </GlassCard>
@@ -117,8 +112,8 @@ export default function HomeScreen() {
             {primary && (
               <GlassCard>
                 <Text style={{ color: theme.colors.subtext, fontSize: 16 }}>Primary Account</Text>
-                <Text style={{ color: theme.colors.text, fontSize: 22, fontWeight: '700', marginTop: 6 }}>{primary.name}</Text>
-                <Text style={{ color: theme.colors.text, fontSize: 20, fontWeight: '600', marginTop: 4 }}>
+                <Text style={{ color: theme.colors.text, fontSize: 22, fontFamily: theme.font.bold, marginTop: 6 }}>{primary.name}</Text>
+                <Text style={{ color: theme.colors.text, fontSize: 20, fontFamily: theme.font.bold, marginTop: 4 }}>
                   {hideTotal ? '••••••' : formatMoney(primary.balance || 0, profile?.currency)}
                 </Text>
               </GlassCard>
@@ -126,7 +121,7 @@ export default function HomeScreen() {
 
             <GlassCard intensity={25} style={{ padding: 0 }}>
               <View style={{ padding: theme.spacing(3), paddingBottom: theme.spacing(2) }}>
-                <Text style={{ color: theme.colors.text, fontWeight: '700', fontSize: 20 }}>Recent Transactions</Text>
+                <Text style={{ color: theme.colors.text, fontSize: 20, fontFamily: theme.font.bold }}>Recent Transactions</Text>
               </View>
 
               {transactions.length === 0 ? (
@@ -149,7 +144,7 @@ export default function HomeScreen() {
                         paddingHorizontal: theme.spacing(3),
                         paddingVertical: theme.spacing(1.75),
                         borderTopWidth: i === 0 ? 0 : 1,
-                        borderColor: 'rgba(255,255,255,0.10)',
+                        borderColor: theme.colors.track,
                       }}
                     >
                       <View style={{ flexShrink: 1, paddingRight: 10 }}>
@@ -158,7 +153,7 @@ export default function HomeScreen() {
                           {accName ?? '—'} {time ? `• ${time}` : ''}
                         </Text>
                       </View>
-                      <Text style={{ color: amt < 0 ? '#ff6b6b' : theme.colors.primary, fontWeight: '700', fontSize: 16 }}>
+                      <Text style={{ color: amt < 0 ? theme.colors.danger : theme.colors.primary, fontWeight: '700', fontSize: 16 }}>
                         {hideTotal ? (amt < 0 ? '−•••' : '•••') : formatMoney(amt, profile?.currency)}
                       </Text>
                     </View>
@@ -168,7 +163,7 @@ export default function HomeScreen() {
 
               <Pressable
                 onPress={() => router.push('/(tabs)/transactions')}
-                style={{ paddingHorizontal: theme.spacing(3), paddingVertical: theme.spacing(2.25), borderTopWidth: 1, borderColor: 'rgba(255,255,255,0.10)' }}
+                style={{ paddingHorizontal: theme.spacing(3), paddingVertical: theme.spacing(2.25), borderTopWidth: 1, borderColor: theme.colors.track }}
               >
                 <Text style={{ color: theme.colors.primary, fontWeight: '600' }}>View all transactions →</Text>
               </Pressable>
@@ -177,26 +172,24 @@ export default function HomeScreen() {
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <Pressable
                 onPress={() => router.push('/add')}
-                style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 14, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.10)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}
+                style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 14, borderRadius: 14, backgroundColor: theme.colors.cardHigh, borderWidth: 1, borderColor: theme.colors.track }}
               >
                 <Text style={{ color: theme.colors.text, fontWeight: '700' }}>Add</Text>
               </Pressable>
               <Pressable
                 onPress={() => router.push('/(tabs)/accounts')}
-                style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 14, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.10)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}
+                style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 14, borderRadius: 14, backgroundColor: theme.colors.cardHigh, borderWidth: 1, borderColor: theme.colors.track }}
               >
                 <Text style={{ color: theme.colors.text, fontWeight: '700' }}>Accounts</Text>
               </Pressable>
               <Pressable
                 onPress={() => router.push('/(tabs)/reports')}
-                style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 14, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.10)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}
+                style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 14, borderRadius: 14, backgroundColor: theme.colors.cardHigh, borderWidth: 1, borderColor: theme.colors.track }}
               >
                 <Text style={{ color: theme.colors.text, fontWeight: '700' }}>Reports</Text>
               </Pressable>
             </View>
           </ScrollView>
-        </LinearGradient>
-      </ImageBackground>
-    </SafeAreaView>
+        </Page>
   );
 }

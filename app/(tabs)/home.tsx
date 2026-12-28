@@ -1,10 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Text, View } from 'react-native';
 import GlassCard from '../../src/components/GlassCard';
 import { useAuth } from '../../src/context/AuthContext';
 import { useAccounts } from '../../src/features/accounts/accounts';
+import { dueDate, type Subscription } from '../../src/features/subscriptions/schedule';
+import { stopSubscription, useSubscriptions } from '../../src/features/subscriptions/subscriptions';
 import { useUserProfile } from '../../src/features/user/profile';
 import Page from '../../src/components/Page';
 import { useTheme } from '../../src/theme';
@@ -56,15 +58,16 @@ export default function HomeScreen() {
   const [transactions, setTransactions] = useState<Tx[]>([]);
   useEffect(() => {
     if (!uid) return;
-    const q = query(collection(db, 'users', uid, 'transactions'), orderBy('date', 'desc'), limit(5));
+    const q = query(collection(db, 'users', uid, 'transactions'), orderBy('date', 'desc'), limit(20));
     const unsub = onSnapshot(q, (snap) => {
       const list: Tx[] = [];
       snap.forEach((docu) => {
         const raw = docu.data() as any;
+        if (raw.pending) return; // not paid yet, shown under Coming up
         const d = coerceDate(raw.date) || coerceDate(raw.createdAt) || null;
         list.push({ id: docu.id, ...raw, date: safeISO(d) || undefined });
       });
-      setTransactions(list);
+      setTransactions(list.slice(0, 5));
     });
     return () => unsub();
   }, [uid]);
@@ -74,6 +77,24 @@ export default function HomeScreen() {
     accounts.forEach((a) => map.set(a.id, a.name));
     return map;
   }, [accounts]);
+
+  const subs = useSubscriptions(uid);
+  const comingUp = useMemo(() => subs
+    .map((sub) => ({ sub, due: dueDate(sub) }))
+    .filter((x): x is { sub: Subscription; due: Date } => !!x.due)
+    .sort((a, b) => +a.due - +b.due)
+    .slice(0, 5), [subs]);
+
+  function confirmStop(sub: Subscription) {
+    Alert.alert(`Stop ${sub.note || 'this subscription'}?`, 'No more payments will be added. Payments already made stay.', [
+      { text: 'Cancel', style: 'cancel' },
+      {
+        text: 'Stop',
+        style: 'destructive',
+        onPress: () => stopSubscription(uid, sub.id).catch((e) => Alert.alert('Error', e?.message ?? 'Could not stop it')),
+      },
+    ]);
+  }
 
   return (
     <Page>
@@ -116,6 +137,40 @@ export default function HomeScreen() {
                 <Text style={{ color: theme.colors.text, fontSize: 20, fontFamily: theme.font.bold, marginTop: 4 }}>
                   {hideTotal ? '••••••' : formatMoney(primary.balance || 0, profile?.currency)}
                 </Text>
+              </GlassCard>
+            )}
+
+            {comingUp.length > 0 && (
+              <GlassCard>
+                <Text style={{ color: theme.colors.text, fontSize: 20, fontFamily: theme.font.bold }}>Coming up</Text>
+                {comingUp.map(({ sub, due }, i) => {
+                  const name = sub.note || sub.category || 'Subscription';
+                  return (
+                    <View
+                      key={sub.id}
+                      style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: theme.spacing(1.5), borderTopWidth: i === 0 ? 0 : 1, borderColor: theme.colors.track }}
+                    >
+                      <View style={{ flex: 1, paddingRight: 10 }}>
+                        <Text style={{ color: theme.colors.text, fontSize: 16 }} numberOfLines={1}>{name}</Text>
+                        <Text style={{ color: theme.colors.subtext, fontSize: 12, marginTop: 2 }}>
+                          {due.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
+                        </Text>
+                      </View>
+                      <Text style={{ color: theme.colors.text, fontWeight: '700', fontSize: 16 }}>
+                        {hideTotal ? '•••' : formatMoney(Math.abs(Number(sub.amount || 0)), profile?.currency)}
+                      </Text>
+                      <Pressable
+                        onPress={() => confirmStop(sub)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`Stop ${name}`}
+                        hitSlop={10}
+                        style={{ paddingLeft: 12 }}
+                      >
+                        <Ionicons name="close-circle-outline" size={22} color={theme.colors.subtext} />
+                      </Pressable>
+                    </View>
+                  );
+                })}
               </GlassCard>
             )}
 

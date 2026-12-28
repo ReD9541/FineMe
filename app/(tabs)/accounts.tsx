@@ -1,12 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
-import { BlurView } from 'expo-blur';
-import { LinearGradient } from 'expo-linear-gradient';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   FlatList,
-  ImageBackground,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -16,7 +12,6 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '../../src/context/AuthContext';
 import {
   Account,
@@ -26,9 +21,9 @@ import {
   useAccounts,
 } from '../../src/features/accounts/accounts';
 import { useUserProfile } from '../../src/features/user/profile';
-import { theme } from '../../src/theme';
+import Page from '../../src/components/Page';
+import { useTheme } from '../../src/theme';
 
-const BG = require('../../assets/images/backgroud.jpg') as any;
 
 type TypeUI = 'Bank' | 'Cash' | 'Card' | 'Other';
 type FilterUI = TypeUI | 'All';
@@ -51,40 +46,20 @@ const parseNum = (s: string) => Number(String(s).replace(/[^0-9.-]/g, '') || 0);
 const Glass = ({
   children,
   style,
-  intensity = 50,
 }: {
   children: React.ReactNode;
   style?: any;
-  intensity?: number;
-}) => (
-  <View
-    style={[
-      {
-        borderRadius: theme.radius.xl,
-        overflow: 'hidden',
-        shadowColor: '#000',
-        shadowOpacity: 0.35,
-        shadowRadius: 12,
-        shadowOffset: { width: 0, height: 6 },
-        elevation: 6,
-      },
-      style,
-    ]}
-  >
-    <BlurView tint="dark" intensity={intensity} style={{ padding: 0 }}>
-      <View
-        style={{
-          backgroundColor: 'rgba(255,255,255,0.08)',
-          borderColor: 'rgba(255,255,255,0.22)',
-          borderWidth: 1,
-          padding: theme.spacing(2),
-        }}
-      >
-        {children}
-      </View>
-    </BlurView>
+  intensity?: number; // kept for callers; the card is solid now
+}) => {
+  const theme = useTheme();
+  return (
+  <View style={[{ borderRadius: theme.radius.xl, overflow: 'hidden' }, style]}>
+    <View style={{ backgroundColor: theme.colors.card, padding: theme.spacing(2) }}>
+      {children}
+    </View>
   </View>
-);
+  );
+};
 
 async function setPrimaryAccount(
   uid: string,
@@ -104,6 +79,7 @@ async function setPrimaryAccount(
 }
 
 export default function AccountsScreen() {
+  const theme = useTheme();
   const { user } = useAuth();
   const uid = user?.uid!;
   const { accounts, total, loading } = useAccounts(uid);
@@ -240,8 +216,8 @@ export default function AccountsScreen() {
           paddingHorizontal: 12,
           borderRadius: 999,
           borderWidth: 1,
-          borderColor: active ? theme.colors.accent : 'rgba(255,255,255,0.25)',
-          backgroundColor: active ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.25)',
+          borderColor: active ? theme.colors.accent : theme.colors.track,
+          backgroundColor: active ? theme.colors.selected : theme.colors.card,
           marginRight: 8,
         }}
       >
@@ -254,14 +230,14 @@ export default function AccountsScreen() {
 
   const ListHeader = (
     <View style={{ marginBottom: theme.spacing(1.5) }}>
-      <Text style={{ fontSize: 22, fontWeight: '800', color: theme.colors.text, marginBottom: 8 }}>
+      <Text style={{ fontSize: 22, fontFamily: theme.font.bold, color: theme.colors.text, marginBottom: 8 }}>
         Your Accounts
       </Text>
       <Glass intensity={50} style={{ padding: theme.spacing(1.5), marginBottom: theme.spacing(1) }}>
         <Text style={{ color: theme.colors.subtext, fontSize: 12 }}>Primary Account</Text>
         {primaryAcc ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Text style={{ color: theme.colors.text, fontSize: 18, fontWeight: '800', marginTop: 2 }}>
+            <Text style={{ color: theme.colors.text, fontSize: 18, fontFamily: theme.font.bold, marginTop: 2 }}>
               {primaryAcc.name}
             </Text>
             <Pressable onPress={quickUnsetPrimary}>
@@ -274,7 +250,7 @@ export default function AccountsScreen() {
       </Glass>
       <Glass intensity={50} style={{ padding: theme.spacing(1.5) }}>
         <Text style={{ color: theme.colors.subtext, fontSize: 12 }}>Total Balance</Text>
-        <Text style={{ color: theme.colors.text, fontSize: 26, fontWeight: '900', marginTop: 2 }}>
+        <Text style={{ color: theme.colors.text, fontSize: 26, fontFamily: theme.font.bold, marginTop: 2 }}>
           {formatMoney(total, currency)}
         </Text>
       </Glass>
@@ -287,10 +263,7 @@ export default function AccountsScreen() {
   );
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: '#000' }}>
-      <StatusBar style="light" translucent backgroundColor="transparent" />
-      <ImageBackground source={BG} resizeMode="cover" style={{ flex: 1 }}>
-        <LinearGradient colors={['rgba(0,0,0,0.60)', 'rgba(0,0,0,0.85)']} style={{ flex: 1 }}>
+    <Page>
           <FlatList
             data={filtered}
             keyExtractor={(item) => item.id}
@@ -324,9 +297,9 @@ export default function AccountsScreen() {
                             paddingHorizontal: 8,
                             paddingVertical: 2,
                             borderRadius: 999,
-                            backgroundColor: 'rgba(255,255,255,0.10)',
+                            backgroundColor: theme.colors.cardHigh,
                             borderWidth: 1,
-                            borderColor: 'rgba(255,255,255,0.28)',
+                            borderColor: theme.colors.track,
                           }}
                         >
                           <Text style={{ color: theme.colors.subtext, fontSize: 11 }}>Primary</Text>
@@ -345,7 +318,7 @@ export default function AccountsScreen() {
                     ) : null}
                   </View>
                   <View style={{ alignItems: 'flex-end', justifyContent: 'center' }}>
-                    <Text style={{ color: theme.colors.text, fontSize: 18, fontWeight: '800' }}>
+                    <Text style={{ color: theme.colors.text, fontSize: 18, fontFamily: theme.font.bold }}>
                       {formatMoney(Number(item.balance) || 0, currency)}
                     </Text>
                   </View>
@@ -368,7 +341,7 @@ export default function AccountsScreen() {
                   )}
                   <View style={{ flex: 1 }} />
                   <Pressable onPress={() => handleDelete(item)}>
-                    <Text style={{ color: '#ff6b6b', fontWeight: '700' }}>🗑 Delete</Text>
+                    <Text style={{ color: theme.colors.danger, fontWeight: '700' }}>🗑 Delete</Text>
                   </Pressable>
                 </View>
               </Glass>
@@ -381,14 +354,14 @@ export default function AccountsScreen() {
               position: 'absolute',
               right: theme.spacing(2),
               bottom: theme.spacing(2) + 56,
-              backgroundColor: 'rgba(255,255,255,0.12)',
+              backgroundColor: theme.colors.cardHigh,
               borderRadius: 28,
               height: 56,
               width: 56,
               alignItems: 'center',
               justifyContent: 'center',
               borderWidth: 1,
-              borderColor: 'rgba(255,255,255,0.28)',
+              borderColor: theme.colors.track,
             }}
           >
             <Ionicons name="add" size={26} color={theme.colors.primary} />
@@ -402,7 +375,7 @@ export default function AccountsScreen() {
               <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 16 }}>
                 <Glass intensity={65} style={{ padding: 0 }}>
                   <View style={{ padding: theme.spacing(2), maxWidth: 560, alignSelf: 'center' }}>
-                    <Text style={{ color: theme.colors.text, fontWeight: '700', fontSize: 18, marginBottom: 8 }}>
+                    <Text style={{ color: theme.colors.text, fontSize: 18, fontFamily: theme.font.bold, marginBottom: 8 }}>
                       Add account
                     </Text>
 
@@ -412,13 +385,13 @@ export default function AccountsScreen() {
                       placeholder="Account name"
                       placeholderTextColor={theme.colors.subtext}
                       style={{
-                        backgroundColor: 'rgba(0,0,0,0.35)',
+                        backgroundColor: theme.colors.inputBg,
                         color: theme.colors.text,
                         borderRadius: 12,
                         padding: 12,
                         marginBottom: 8,
                         borderWidth: 1,
-                        borderColor: 'rgba(255,255,255,0.25)',
+                        borderColor: theme.colors.track,
                       }}
                     />
 
@@ -429,13 +402,13 @@ export default function AccountsScreen() {
                       keyboardType="numeric"
                       placeholderTextColor={theme.colors.subtext}
                       style={{
-                        backgroundColor: 'rgba(0,0,0,0.35)',
+                        backgroundColor: theme.colors.inputBg,
                         color: theme.colors.text,
                         borderRadius: 12,
                         padding: 12,
                         marginBottom: 8,
                         borderWidth: 1,
-                        borderColor: 'rgba(255,255,255,0.25)',
+                        borderColor: theme.colors.track,
                       }}
                     />
 
@@ -448,9 +421,9 @@ export default function AccountsScreen() {
                             paddingVertical: 8,
                             paddingHorizontal: 12,
                             borderRadius: 999,
-                            backgroundColor: 'rgba(0,0,0,0.35)',
+                            backgroundColor: theme.colors.inputBg,
                             borderWidth: 1,
-                            borderColor: 'rgba(255,255,255,0.25)',
+                            borderColor: theme.colors.track,
                           }}
                         >
                           <Text style={{ color: theme.colors.text }}>{lab}</Text>
@@ -463,7 +436,7 @@ export default function AccountsScreen() {
                           paddingHorizontal: 12,
                           borderRadius: 999,
                           borderWidth: 1,
-                          borderColor: 'rgba(255,255,255,0.25)',
+                          borderColor: theme.colors.track,
                         }}
                       >
                         <Text style={{ color: theme.colors.subtext }}>Clear</Text>
@@ -480,8 +453,8 @@ export default function AccountsScreen() {
                             paddingVertical: 10,
                             borderRadius: 10,
                             borderWidth: 1,
-                            borderColor: type === opt ? theme.colors.accent : 'rgba(255,255,255,0.25)',
-                            backgroundColor: type === opt ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.25)',
+                            borderColor: type === opt ? theme.colors.accent : theme.colors.track,
+                            backgroundColor: type === opt ? theme.colors.selected : theme.colors.card,
                             alignItems: 'center',
                           }}
                         >
@@ -498,13 +471,13 @@ export default function AccountsScreen() {
                       placeholder="Institution (optional)"
                       placeholderTextColor={theme.colors.subtext}
                       style={{
-                        backgroundColor: 'rgba(0,0,0,0.35)',
+                        backgroundColor: theme.colors.inputBg,
                         color: theme.colors.text,
                         borderRadius: 12,
                         padding: 12,
                         marginBottom: 8,
                         borderWidth: 1,
-                        borderColor: 'rgba(255,255,255,0.25)',
+                        borderColor: theme.colors.track,
                       }}
                     />
                     <TextInput
@@ -513,13 +486,13 @@ export default function AccountsScreen() {
                       placeholder="Last 4 (optional)"
                       placeholderTextColor={theme.colors.subtext}
                       style={{
-                        backgroundColor: 'rgba(0,0,0,0.35)',
+                        backgroundColor: theme.colors.inputBg,
                         color: theme.colors.text,
                         borderRadius: 12,
                         padding: 12,
                         marginBottom: 8,
                         borderWidth: 1,
-                        borderColor: 'rgba(255,255,255,0.25)',
+                        borderColor: theme.colors.track,
                       }}
                     />
                     <TextInput
@@ -528,13 +501,13 @@ export default function AccountsScreen() {
                       placeholder="Notes (optional)"
                       placeholderTextColor={theme.colors.subtext}
                       style={{
-                        backgroundColor: 'rgba(0,0,0,0.35)',
+                        backgroundColor: theme.colors.inputBg,
                         color: theme.colors.text,
                         borderRadius: 12,
                         padding: 12,
                         marginBottom: 8,
                         borderWidth: 1,
-                        borderColor: 'rgba(255,255,255,0.25)',
+                        borderColor: theme.colors.track,
                       }}
                     />
 
@@ -544,8 +517,8 @@ export default function AccountsScreen() {
                         padding: 10,
                         borderRadius: 10,
                         borderWidth: 1,
-                        borderColor: primary ? theme.colors.accent : 'rgba(255,255,255,0.25)',
-                        backgroundColor: primary ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.25)',
+                        borderColor: primary ? theme.colors.accent : theme.colors.track,
+                        backgroundColor: primary ? theme.colors.selected : theme.colors.card,
                         marginBottom: 12,
                         alignItems: 'center',
                       }}
@@ -572,7 +545,7 @@ export default function AccountsScreen() {
           <Modal visible={!!adjusting} animationType="fade" transparent>
             <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 16 }}>
               <Glass intensity={60}>
-                <Text style={{ color: theme.colors.text, fontWeight: '700', fontSize: 18, marginBottom: 8 }}>
+                <Text style={{ color: theme.colors.text, fontSize: 18, fontFamily: theme.font.bold, marginBottom: 8 }}>
                   Adjust: {adjusting?.name}
                 </Text>
                 <TextInput
@@ -582,13 +555,13 @@ export default function AccountsScreen() {
                   keyboardType="numeric"
                   placeholderTextColor={theme.colors.subtext}
                   style={{
-                    backgroundColor: 'rgba(0,0,0,0.35)',
+                    backgroundColor: theme.colors.inputBg,
                     color: theme.colors.text,
                     borderRadius: 12,
                     padding: 12,
                     marginBottom: 8,
                     borderWidth: 1,
-                    borderColor: 'rgba(255,255,255,0.25)',
+                    borderColor: theme.colors.track,
                   }}
                 />
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
@@ -615,7 +588,7 @@ export default function AccountsScreen() {
             >
               <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 16 }}>
                 <Glass intensity={60}>
-                  <Text style={{ color: theme.colors.text, fontWeight: '700', fontSize: 18, marginBottom: 8 }}>
+                  <Text style={{ color: theme.colors.text, fontSize: 18, fontFamily: theme.font.bold, marginBottom: 8 }}>
                     Edit account
                   </Text>
 
@@ -625,13 +598,13 @@ export default function AccountsScreen() {
                     placeholder="Name"
                     placeholderTextColor={theme.colors.subtext}
                     style={{
-                      backgroundColor: 'rgba(0,0,0,0.35)',
+                      backgroundColor: theme.colors.inputBg,
                       color: theme.colors.text,
                       borderRadius: 12,
                       padding: 12,
                       marginBottom: 8,
                       borderWidth: 1,
-                      borderColor: 'rgba(255,255,255,0.25)',
+                      borderColor: theme.colors.track,
                     }}
                   />
                   <TextInput
@@ -641,13 +614,13 @@ export default function AccountsScreen() {
                     keyboardType="numeric"
                     placeholderTextColor={theme.colors.subtext}
                     style={{
-                      backgroundColor: 'rgba(0,0,0,0.35)',
+                      backgroundColor: theme.colors.inputBg,
                       color: theme.colors.text,
                       borderRadius: 12,
                       padding: 12,
                       marginBottom: 8,
                       borderWidth: 1,
-                      borderColor: 'rgba(255,255,255,0.25)',
+                      borderColor: theme.colors.track,
                     }}
                   />
                   <TextInput
@@ -656,13 +629,13 @@ export default function AccountsScreen() {
                     placeholder="Institution"
                     placeholderTextColor={theme.colors.subtext}
                     style={{
-                      backgroundColor: 'rgba(0,0,0,0.35)',
+                      backgroundColor: theme.colors.inputBg,
                       color: theme.colors.text,
                       borderRadius: 12,
                       padding: 12,
                       marginBottom: 8,
                       borderWidth: 1,
-                      borderColor: 'rgba(255,255,255,0.25)',
+                      borderColor: theme.colors.track,
                     }}
                   />
                   <TextInput
@@ -671,13 +644,13 @@ export default function AccountsScreen() {
                     placeholder="Last 4"
                     placeholderTextColor={theme.colors.subtext}
                     style={{
-                      backgroundColor: 'rgba(0,0,0,0.35)',
+                      backgroundColor: theme.colors.inputBg,
                       color: theme.colors.text,
                       borderRadius: 12,
                       padding: 12,
                       marginBottom: 8,
                       borderWidth: 1,
-                      borderColor: 'rgba(255,255,255,0.25)',
+                      borderColor: theme.colors.track,
                     }}
                   />
                   <TextInput
@@ -686,13 +659,13 @@ export default function AccountsScreen() {
                     placeholder="Notes"
                     placeholderTextColor={theme.colors.subtext}
                     style={{
-                      backgroundColor: 'rgba(0,0,0,0.35)',
+                      backgroundColor: theme.colors.inputBg,
                       color: theme.colors.text,
                       borderRadius: 12,
                       padding: 12,
                       marginBottom: 8,
                       borderWidth: 1,
-                      borderColor: 'rgba(255,255,255,0.25)',
+                      borderColor: theme.colors.track,
                     }}
                   />
 
@@ -702,8 +675,8 @@ export default function AccountsScreen() {
                       padding: 10,
                       borderRadius: 10,
                       borderWidth: 1,
-                      borderColor: editPrimary ? theme.colors.accent : 'rgba(255,255,255,0.25)',
-                      backgroundColor: editPrimary ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.25)',
+                      borderColor: editPrimary ? theme.colors.accent : theme.colors.track,
+                      backgroundColor: editPrimary ? theme.colors.selected : theme.colors.card,
                       marginBottom: 12,
                       alignItems: 'center',
                     }}
@@ -725,8 +698,6 @@ export default function AccountsScreen() {
               </View>
             </KeyboardAvoidingView>
           </Modal>
-        </LinearGradient>
-      </ImageBackground>
-    </SafeAreaView>
+        </Page>
   );
 }

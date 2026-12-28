@@ -323,7 +323,7 @@ export default function AccountsScreen() {
                     </Text>
                   </View>
                 </View>
-                <View style={{ flexDirection: 'row', gap: 16, marginTop: 12, alignItems: 'center' }}>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, marginTop: 12, alignItems: 'center' }}>
                   <Pressable onPress={() => { setAdjusting(item); setAdjustAmount(''); }}>
                     <Text style={{ color: theme.colors.primary, fontWeight: '700' }}>± Adjust</Text>
                   </Pressable>

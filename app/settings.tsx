@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Alert, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 
 import { useAuth } from '../src/context/AuthContext';
+import CsvCard from '../src/features/csv/CsvCard';
 import { updateUserProfile, useUserProfile } from '../src/features/user/profile';
 import LookPicker from '../src/components/LookPicker';
 import Page from '../src/components/Page';
@@ -162,6 +163,8 @@ export default function SettingsScreen() {
                     </Text>
                   </Pressable>
                 </View>
+
+                {uid && <CsvCard uid={uid} />}
 
                 <View style={{ backgroundColor: theme.colors.card, borderRadius: theme.radius.xl, borderWidth: 1, borderColor: theme.colors.track, padding: theme.spacing(2) }}>
                   <Text style={{ color: theme.colors.text, fontWeight: '700', marginBottom: theme.spacing(1) }}>Security</Text>

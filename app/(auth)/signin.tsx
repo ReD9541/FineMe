@@ -159,6 +159,8 @@ export default function SignIn() {
         <View
           style={{
             flexDirection: 'row',
+            flexWrap: 'wrap',
+            gap: 8,
             alignItems: 'center',
             justifyContent: 'space-between',
             marginTop: theme.spacing(1),

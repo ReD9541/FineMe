@@ -1,6 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import AuthGate from '../../src/components/AuthGate';
+import { useAuth } from '../../src/context/AuthContext';
+import { usePostDuePayments } from '../../src/features/subscriptions/subscriptions';
 import { useTheme } from '../../src/theme';
 
 function Gate({ children }: { children: React.ReactNode }) {
@@ -9,6 +11,7 @@ function Gate({ children }: { children: React.ReactNode }) {
 
 export default function TabsLayout() {
   const theme = useTheme();
+  usePostDuePayments(useAuth().user?.uid);
   return (
     <Gate>
       <Tabs

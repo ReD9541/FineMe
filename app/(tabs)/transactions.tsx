@@ -43,6 +43,8 @@ type Tx = {
   accountId?: string | null;
   kind?: 'expense' | 'income' | 'savings';
   description?: string;
+  isRecurring?: boolean;
+  pending?: boolean;
 };
 type SortKey = 'newest' | 'oldest' | 'amountAsc' | 'amountDesc';
 type KindFilter = 'all' | 'expense' | 'income' | 'savings';
@@ -248,13 +250,16 @@ export default function TransactionsScreen() {
     const txRef = doc(db, 'users', uid, 'transactions', editing.id);
     const amtNum = Number(String(editAmount).replace(/[^0-9.-]/g, '') || 0);
     if (!(amtNum > 0)) return Alert.alert('Invalid amount', 'Enter a positive number.');
-    const newSigned = editKind === 'expense' ? -Math.abs(amtNum) : Math.abs(amtNum);
-    const prevSigned = Number(editing.amount || 0);
+    const newAmount = editKind === 'expense' ? -Math.abs(amtNum) : Math.abs(amtNum);
     const prevAcc: string | null = (editing.accountId as any) ?? null;
     const nextAcc: string | null = editAccountId === 'none' ? null : editAccountId;
 
     try {
       await runTransaction(db, async (trx) => {
+        // A subscription's first payment is not in the balance until it is due.
+        const pending = !!(await trx.get(txRef)).data()?.pending;
+        const newSigned = pending ? 0 : newAmount;
+        const prevSigned = pending ? 0 : Number(editing.amount || 0);
         if (prevAcc && prevAcc !== nextAcc) {
           const fromRef = doc(db, 'users', uid, 'accounts', prevAcc);
           const snap = await trx.get(fromRef);
@@ -280,7 +285,7 @@ export default function TransactionsScreen() {
           }
         }
         trx.update(txRef, {
-          amount: newSigned,
+          amount: newAmount,
           kind: editKind,
           category: editCategory.trim() || 'Uncategorized',
           note: editNote.trim() || null,
@@ -296,7 +301,7 @@ export default function TransactionsScreen() {
   }
 
   async function deleteTx(tx: Tx) {
-    Alert.alert('Delete transaction?', 'This cannot be undone.', [
+    Alert.alert('Delete transaction?', tx.isRecurring ? 'This also stops the subscription. Payments already made stay. This cannot be undone.' : 'This cannot be undone.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
@@ -305,7 +310,8 @@ export default function TransactionsScreen() {
           try {
             const txRef = doc(db, 'users', uid, 'transactions', tx.id);
             await runTransaction(db, async (trx) => {
-              const prevSigned = Number(tx.amount || 0);
+              const pending = !!(await trx.get(txRef)).data()?.pending;
+              const prevSigned = pending ? 0 : Number(tx.amount || 0);
               const prevAcc: string | null = (tx.accountId as any) ?? null;
               if (prevAcc) {
                 const accRef = doc(db, 'users', uid, 'accounts', prevAcc);

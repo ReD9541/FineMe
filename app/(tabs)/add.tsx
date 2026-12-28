@@ -14,7 +14,6 @@ import {
 } from 'react-native';
 
 import {
-  addDoc,
   collection,
   doc,
   increment,
@@ -27,6 +26,7 @@ import {
   useAccounts,
 } from '../../src/features/accounts/accounts';
 import { useCategories } from '../../src/features/categories/useCategories';
+import { addSubscription } from '../../src/features/subscriptions/subscriptions';
 import { useUserProfile } from '../../src/features/user/profile';
 import { db } from '../../src/firebase/config';
 import Page from '../../src/components/Page';
@@ -42,24 +42,8 @@ function formatMoney(n: number, currency?: string) {
   catch { return n.toLocaleString(undefined, { maximumFractionDigits: 2 }); }
 }
 
-function omitUndefined<T extends Record<string, any>>(obj: T): T {
-  const out: any = {};
-  for (const [k, v] of Object.entries(obj)) {
-    if (v !== undefined) out[k] = v;
-  }
-  return out as T;
-}
 function safeISO(d: Date): string {
   try { return d.toISOString(); } catch { return new Date().toISOString(); }
-}
-
-async function addTransactionDoc(uid: string, data: any) {
-  const payload = omitUndefined({
-    ...data,
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  });
-  return addDoc(collection(db, 'users', uid, 'transactions'), payload);
 }
 
 async function addOneOffTransactionAndUpdateBalance(
@@ -90,10 +74,6 @@ async function addOneOffTransactionAndUpdateBalance(
   });
 
   await batch.commit();
-}
-
-async function addRecurringTransaction(uid: string, data: any) {
-  return addTransactionDoc(uid, omitUndefined({ ...data, isRecurring: true }));
 }
 
 const Card: React.FC<{ style?: any; children: React.ReactNode }> = ({ style, children }) => {
@@ -388,7 +368,7 @@ export default function AddScreen() {
   const [subName, setSubName] = useState('');
   const [subAmount, setSubAmount] = useState('');
   const [subFreq, setSubFreq] = useState<'weekly' | 'monthly' | 'yearly'>('monthly');
-  const [subDayOfMonth, setSubDayOfMonth] = useState('1');
+  const [subDayOfMonth, setSubDayOfMonth] = useState('');
   const [subCategory, setSubCategory] = useState('');
   const [subStartDate, setSubStartDate] = useState<Date>(new Date());
 
@@ -404,18 +384,17 @@ export default function AddScreen() {
     if (!subCategory) return Alert.alert('Choose category', 'Pick a category.');
     if (!(amt > 0)) return Alert.alert('Invalid amount', 'Enter a positive number.');
 
-    const recurring =
-      subFreq === 'monthly'
-        ? { frequency: 'monthly', dayOfMonth: Math.max(1, Math.min(31, parseNum(subDayOfMonth))) }
-        : { frequency: subFreq };
+    const chosenDay = subFreq === 'monthly' ? parseNum(subDayOfMonth) : 0;
+    const dayOfMonth = chosenDay ? Math.max(1, Math.min(31, Math.trunc(chosenDay))) : subStartDate.getDate();
+    const recurring = subFreq === 'weekly' ? { frequency: subFreq } : { frequency: subFreq, dayOfMonth };
 
     try {
-      await addRecurringTransaction(uid, {
+      await addSubscription(uid, {
         accountId: subAccountId,
         kind: 'expense',
         amount: -Math.abs(amt),
         category: subCategory,
-        note: subName.trim() || undefined,
+        note: subName.trim(),
         date: safeISO(subStartDate),
         recurring,
       });
@@ -423,7 +402,7 @@ export default function AddScreen() {
       setSubName('');
       setSubAmount('');
       setSubFreq('monthly');
-      setSubDayOfMonth('1');
+      setSubDayOfMonth('');
       setSubCategory('');
       setSubStartDate(new Date());
       Alert.alert('Saved', 'Subscription added');
@@ -525,8 +504,8 @@ export default function AddScreen() {
                       value={subDayOfMonth}
                       onChangeText={setSubDayOfMonth}
                       keyboardType="numeric"
-                      placeholder="Day of month (1-31)"
-                      style={{ width: 180, marginTop: 8 }}
+                      placeholder="Later payments on day (blank: same day as the first)"
+                      style={{ marginTop: 8 }}
                     />
                   )}
 

@@ -1,17 +1,16 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { collection, onSnapshot, orderBy, query } from 'firebase/firestore';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ImageBackground, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import GlassCard from '../../src/components/GlassCard';
 import { useAuth } from '../../src/context/AuthContext';
 import { useAccounts } from '../../src/features/accounts/accounts';
 import { useCategories } from '../../src/features/categories/useCategories';
+import MonthlyLimits from '../../src/features/limits/MonthlyLimits';
 import { useUserProfile } from '../../src/features/user/profile';
 import { db } from '../../src/firebase/config';
-import { theme } from '../../src/theme';
+import Page from '../../src/components/Page';
+import { useTheme } from '../../src/theme';
 
-const BG = require('../../assets/images/backgroud.jpg') as any;
 
 type Tx = {
   id: string;
@@ -58,6 +57,7 @@ function daysArray(from: Date, to: Date) {
 }
 
 export default function ReportsScreen() {
+  const theme = useTheme();
   const { user } = useAuth();
   const uid = user?.uid!;
   const { profile } = useUserProfile(uid);
@@ -158,15 +158,13 @@ export default function ReportsScreen() {
   const [pickAccountOpen, setPickAccountOpen] = useState(false);
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: '#000' }}>
-      <ImageBackground source={BG} resizeMode="cover" style={{ flex: 1 }}>
-        <LinearGradient colors={['rgba(0,0,0,0.60)', 'rgba(0,0,0,0.85)']} style={{ flex: 1 }}>
+    <Page>
           <ScrollView contentContainerStyle={{ padding: theme.spacing(2), paddingBottom: theme.spacing(6), gap: theme.spacing(1.25) }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: theme.spacing(0.5) }}>
-              <Text style={{ fontSize: 22, fontWeight: '800', color: 'white', flex: 1 }}>Reports</Text>
+              <Text style={{ fontSize: 22, fontFamily: theme.font.bold, color: theme.colors.text, flex: 1 }}>Reports</Text>
               <Pressable
                 onPress={() => setPickAccountOpen(true)}
-                style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.10)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}
+                style={{ paddingHorizontal: 10, paddingVertical: 8, borderRadius: 10, backgroundColor: theme.colors.cardHigh, borderWidth: 1, borderColor: theme.colors.track }}
               >
                 <Text style={{ color: theme.colors.text }}>{accountOpts.find(o => o.value === accountId)?.label}</Text>
               </Pressable>
@@ -183,8 +181,8 @@ export default function ReportsScreen() {
                       onPress={() => setPreset(p)}
                       style={{
                         paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1,
-                        borderColor: active ? theme.colors.accent : 'rgba(255,255,255,0.25)',
-                        backgroundColor: active ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.25)',
+                        borderColor: active ? theme.colors.accent : theme.colors.track,
+                        backgroundColor: active ? theme.colors.selected : theme.colors.card,
                       }}
                     >
                       <Text style={{ color: theme.colors.text, fontWeight: active ? '700' : '500' }}>
@@ -201,14 +199,14 @@ export default function ReportsScreen() {
                     onChangeText={setCustomFrom}
                     placeholder="From YYYY-MM-DD"
                     placeholderTextColor={theme.colors.subtext}
-                    style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', color: theme.colors.text, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}
+                    style={{ flex: 1, backgroundColor: theme.colors.inputBg, color: theme.colors.text, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 10, borderWidth: 1, borderColor: theme.colors.track }}
                   />
                   <TextInput
                     value={customTo}
                     onChangeText={setCustomTo}
                     placeholder="To YYYY-MM-DD"
                     placeholderTextColor={theme.colors.subtext}
-                    style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.35)', color: theme.colors.text, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}
+                    style={{ flex: 1, backgroundColor: theme.colors.inputBg, color: theme.colors.text, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 10, borderWidth: 1, borderColor: theme.colors.track }}
                   />
                 </View>
               )}
@@ -218,23 +216,23 @@ export default function ReportsScreen() {
             <GlassCard>
               <Text style={{ color: theme.colors.subtext }}>Summary</Text>
               <View style={{ flexDirection: 'row', alignItems: 'flex-end', marginTop: 6 }}>
-                <Text style={{ color: sums.net >= 0 ? theme.colors.primary : '#ff6b6b', fontSize: 32, fontWeight: '900' }}>
+                <Text style={{ color: sums.net >= 0 ? theme.colors.primary : theme.colors.danger, fontSize: 32, fontFamily: theme.font.bold }}>
                   {formatMoney(sums.net, profile?.currency)}
                 </Text>
                 <Text style={{ color: theme.colors.subtext, marginLeft: 8 }}>= income − expenses</Text>
               </View>
-              <View style={{ flexDirection: 'row', gap: 16, marginTop: 10 }}>
-                <View style={{ flex: 1 }}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 16, marginTop: 10 }}>
+                <View style={{ flexGrow: 1 }}>
                   <Text style={{ color: theme.colors.subtext }}>Income</Text>
-                  <Text style={{ color: theme.colors.text, fontWeight: '800', fontSize: 18 }}>{formatMoney(sums.income, profile?.currency)}</Text>
+                  <Text style={{ color: theme.colors.text, fontSize: 16, fontFamily: theme.font.bold }}>{formatMoney(sums.income, profile?.currency)}</Text>
                 </View>
-                <View style={{ flex: 1 }}>
+                <View style={{ flexGrow: 1 }}>
                   <Text style={{ color: theme.colors.subtext }}>Expenses</Text>
-                  <Text style={{ color: theme.colors.text, fontWeight: '800', fontSize: 18 }}>{formatMoney(sums.expense, profile?.currency)}</Text>
+                  <Text style={{ color: theme.colors.text, fontSize: 16, fontFamily: theme.font.bold }}>{formatMoney(sums.expense, profile?.currency)}</Text>
                 </View>
-                <View style={{ flex: 1 }}>
+                <View style={{ flexGrow: 1 }}>
                   <Text style={{ color: theme.colors.subtext }}>Avg daily spend</Text>
-                  <Text style={{ color: theme.colors.text, fontWeight: '800', fontSize: 18 }}>{formatMoney(sums.avgDailySpend, profile?.currency)}</Text>
+                  <Text style={{ color: theme.colors.text, fontSize: 16, fontFamily: theme.font.bold }}>{formatMoney(sums.avgDailySpend, profile?.currency)}</Text>
                 </View>
               </View>
             </GlassCard>
@@ -245,7 +243,7 @@ export default function ReportsScreen() {
                 {trend.series.map((d, idx) => {
                   const h = Math.round((d.value / trend.max) * 76);
                   return (
-                    <View key={idx} style={{ width: 6, height: Math.max(2, h), backgroundColor: 'rgba(255,255,255,0.85)', borderRadius: 3 }} />
+                    <View key={idx} style={{ width: 6, height: Math.max(2, h), backgroundColor: theme.colors.accent, borderRadius: 3 }} />
                   );
                 })}
               </View>
@@ -254,6 +252,8 @@ export default function ReportsScreen() {
                 <Text style={{ color: theme.colors.subtext, fontSize: 12 }}>{rangeTo.toLocaleDateString()}</Text>
               </View>
             </GlassCard>
+
+            <MonthlyLimits uid={uid} categories={categories} items={items} format={(n) => formatMoney(n, profile?.currency)} />
 
             <GlassCard>
               <Text style={{ color: theme.colors.subtext }}>Spending by category</Text>
@@ -269,7 +269,7 @@ export default function ReportsScreen() {
                           <Text style={{ color: theme.colors.text }}>{row.name}</Text>
                           <Text style={{ color: theme.colors.text, fontWeight: '700' }}>{formatMoney(row.total, profile?.currency)}</Text>
                         </View>
-                        <View style={{ height: 8, backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 999, overflow: 'hidden' }}>
+                        <View style={{ height: 8, backgroundColor: theme.colors.cardHigh, borderRadius: 999, overflow: 'hidden' }}>
                           <View style={{ width: `${Math.round(pct * 100)}%`, height: '100%', backgroundColor: theme.colors.accent }} />
                         </View>
                       </View>
@@ -283,17 +283,15 @@ export default function ReportsScreen() {
               )}
             </GlassCard>
           </ScrollView>
-        </LinearGradient>
-      </ImageBackground>
 
       <Modal visible={pickAccountOpen} animationType="fade" transparent onRequestClose={() => setPickAccountOpen(false)}>
         <Pressable onPress={() => setPickAccountOpen(false)} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 16 }}>
-          <Pressable onPress={(e) => e.stopPropagation()} style={{ backgroundColor: 'rgba(18,18,18,0.95)', borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)', overflow: 'hidden' }}>
+          <Pressable onPress={(e) => e.stopPropagation()} style={{ backgroundColor: theme.colors.card, borderRadius: 16, borderWidth: 1, borderColor: theme.colors.track, overflow: 'hidden' }}>
             {accountOpts.map((opt, idx) => (
               <Pressable
                 key={opt.value}
                 onPress={() => { setAccountId(opt.value); setPickAccountOpen(false); }}
-                style={{ paddingVertical: 14, paddingHorizontal: 16, borderTopWidth: idx === 0 ? 0 : 1, borderColor: 'rgba(255,255,255,0.12)' }}
+                style={{ paddingVertical: 14, paddingHorizontal: 16, borderTopWidth: idx === 0 ? 0 : 1, borderColor: theme.colors.track }}
               >
                 <Text style={{ color: theme.colors.text, fontWeight: opt.value === accountId ? '800' : '500' }}>
                   {opt.label}
@@ -303,6 +301,6 @@ export default function ReportsScreen() {
           </Pressable>
         </Pressable>
       </Modal>
-    </SafeAreaView>
+    </Page>
   );
 }

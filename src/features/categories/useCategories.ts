@@ -6,6 +6,7 @@ import {
   orderBy,
   query,
   serverTimestamp,
+  updateDoc,
   writeBatch,
 } from 'firebase/firestore';
 import { useEffect, useRef, useState } from 'react';
@@ -18,6 +19,7 @@ export type Category = {
   icon?: string;   // Ionicons name
   color?: string;  // hex
   archived?: boolean;
+  monthlyLimit?: number | null;
   createdAt?: any;
   updatedAt?: any;
 };
@@ -150,6 +152,10 @@ export async function dedupeCategories(uid: string) {
     toDelete.forEach((id) => batch.delete(doc(colRef, id)));
     await batch.commit();
   }
+}
+
+export async function setMonthlyLimit(uid: string, id: string, monthlyLimit: number | null) {
+  await updateDoc(doc(db, 'users', uid, 'categories', id), { monthlyLimit, updatedAt: serverTimestamp() });
 }
 
 // ---------- Hook ----------

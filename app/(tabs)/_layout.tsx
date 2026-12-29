@@ -1,13 +1,17 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import AuthGate from '../../src/components/AuthGate';
-import { theme } from '../../src/theme';
+import { useAuth } from '../../src/context/AuthContext';
+import { usePostDuePayments } from '../../src/features/subscriptions/subscriptions';
+import { useTheme } from '../../src/theme';
 
 function Gate({ children }: { children: React.ReactNode }) {
   return <AuthGate>{children}</AuthGate>;
 }
 
 export default function TabsLayout() {
+  const theme = useTheme();
+  usePostDuePayments(useAuth().user?.uid);
   return (
     <Gate>
       <Tabs
@@ -16,14 +20,18 @@ export default function TabsLayout() {
           headerShown: false,
           tabBarStyle: {
             backgroundColor: theme.colors.card,
-            borderTopColor: theme.colors.inputBorder,
-            height: 80,
+            borderTopWidth: 0,
+            height: 84,
             paddingBottom: 20,
             paddingTop: 6,
+            paddingHorizontal: 0,
           },
-          tabBarActiveTintColor: theme.colors.text,
+          // the chosen tab sits in a rounded pill, as in Kairo
+          tabBarItemStyle: { borderRadius: 29, overflow: 'hidden', paddingHorizontal: 0 },
+          tabBarActiveBackgroundColor: theme.colors.selected,
+          tabBarActiveTintColor: theme.colors.accent,
           tabBarInactiveTintColor: theme.colors.subtext,
-          tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
+          tabBarLabelStyle: { fontSize: 10, fontWeight: '600' },
         }}
       >
         <Tabs.Screen

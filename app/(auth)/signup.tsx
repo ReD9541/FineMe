@@ -12,9 +12,10 @@ import {
 } from 'react-native';
 import BrandHeader from '../../src/components/BrandHeader';
 import { useAuth } from '../../src/context/AuthContext';
-import { theme } from '../../src/theme';
+import { useTheme } from '../../src/theme';
 
 export default function SignUp() {
+  const theme = useTheme();
   const router = useRouter();
   const { signUp } = useAuth();
   const [email, setEmail] = useState('');
@@ -78,14 +79,14 @@ export default function SignUp() {
               }}
               placeholder="Email"
               placeholderTextColor={theme.colors.subtext}
-              keyboardAppearance="dark"
+              keyboardAppearance={theme.dark ? 'dark' : 'light'}
               autoCapitalize="none"
               keyboardType="email-address"
               autoCorrect={false}
               textContentType="emailAddress"
               style={{
                 backgroundColor: theme.colors.inputBg,
-                borderColor: emailErr ? '#ff6b6b' : theme.colors.inputBorder,
+                borderColor: emailErr ? theme.colors.danger : theme.colors.inputBorder,
                 borderWidth: 1,
                 borderRadius: theme.radius.lg,
                 paddingHorizontal: theme.spacing(2),
@@ -94,7 +95,7 @@ export default function SignUp() {
               }}
               returnKeyType="next"
             />
-            {emailErr ? <Text style={{ color: '#ff6b6b', marginTop: 6, fontSize: 12 }}>{emailErr}</Text> : null}
+            {emailErr ? <Text style={{ color: theme.colors.danger, marginTop: 6, fontSize: 12 }}>{emailErr}</Text> : null}
           </View>
 
           <View>
@@ -107,12 +108,12 @@ export default function SignUp() {
                 }}
                 placeholder="Password"
                 placeholderTextColor={theme.colors.subtext}
-                keyboardAppearance="dark"
+                keyboardAppearance={theme.dark ? 'dark' : 'light'}
                 secureTextEntry={!showPwd}
                 textContentType="newPassword"
                 style={{
                   backgroundColor: theme.colors.inputBg,
-                  borderColor: pwdErr ? '#ff6b6b' : theme.colors.inputBorder,
+                  borderColor: pwdErr ? theme.colors.danger : theme.colors.inputBorder,
                   borderWidth: 1,
                   borderRadius: theme.radius.lg,
                   paddingHorizontal: theme.spacing(2),
@@ -137,7 +138,7 @@ export default function SignUp() {
                 <Ionicons name={showPwd ? 'eye-off' : 'eye'} size={18} color={theme.colors.subtext} />
               </Pressable>
             </View>
-            {pwdErr ? <Text style={{ color: '#ff6b6b', marginTop: 6, fontSize: 12 }}>{pwdErr}</Text> : null}
+            {pwdErr ? <Text style={{ color: theme.colors.danger, marginTop: 6, fontSize: 12 }}>{pwdErr}</Text> : null}
           </View>
 
           <View>
@@ -150,13 +151,13 @@ export default function SignUp() {
                 }}
                 placeholder="Confirm password"
                 placeholderTextColor={theme.colors.subtext}
-                keyboardAppearance="dark"
+                keyboardAppearance={theme.dark ? 'dark' : 'light'}
                 secureTextEntry={!showConfirm}
                 textContentType="password"
                 onSubmitEditing={handleSignUp}
                 style={{
                   backgroundColor: theme.colors.inputBg,
-                  borderColor: confirmErr ? '#ff6b6b' : theme.colors.inputBorder,
+                  borderColor: confirmErr ? theme.colors.danger : theme.colors.inputBorder,
                   borderWidth: 1,
                   borderRadius: theme.radius.lg,
                   paddingHorizontal: theme.spacing(2),
@@ -181,7 +182,7 @@ export default function SignUp() {
                 <Ionicons name={showConfirm ? 'eye-off' : 'eye'} size={18} color={theme.colors.subtext} />
               </Pressable>
             </View>
-            {confirmErr ? <Text style={{ color: '#ff6b6b', marginTop: 6, fontSize: 12 }}>{confirmErr}</Text> : null}
+            {confirmErr ? <Text style={{ color: theme.colors.danger, marginTop: 6, fontSize: 12 }}>{confirmErr}</Text> : null}
           </View>
         </View>
 
@@ -190,7 +191,7 @@ export default function SignUp() {
           disabled={busy}
           style={{
             marginTop: theme.spacing(2),
-            backgroundColor: theme.colors.card,
+            backgroundColor: theme.colors.accent,
             borderRadius: theme.radius.xl,
             paddingVertical: theme.spacing(1.75),
             borderWidth: 1,
@@ -198,7 +199,7 @@ export default function SignUp() {
             opacity: busy ? 0.6 : 1,
           }}
         >
-          <Text style={{ color: theme.colors.primary, textAlign: 'center', fontWeight: '700', letterSpacing: 0.5 }}>
+          <Text style={{ color: theme.colors.onAccent, textAlign: 'center', fontWeight: '700', letterSpacing: 0.5 }}>
             {busy ? 'Creating…' : 'Create Account'}
           </Text>
         </Pressable>

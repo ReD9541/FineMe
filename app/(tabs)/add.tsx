@@ -1,11 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { LinearGradient } from 'expo-linear-gradient';
-import { StatusBar } from 'expo-status-bar';
 import React, { useMemo, useState } from 'react';
 import {
   Alert,
-  ImageBackground,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -15,10 +12,8 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
-  addDoc,
   collection,
   doc,
   increment,
@@ -31,14 +26,15 @@ import {
   useAccounts,
 } from '../../src/features/accounts/accounts';
 import { useCategories } from '../../src/features/categories/useCategories';
+import { addSubscription } from '../../src/features/subscriptions/subscriptions';
 import { useUserProfile } from '../../src/features/user/profile';
 import { db } from '../../src/firebase/config';
-import { theme } from '../../src/theme';
+import Page from '../../src/components/Page';
+import { useTheme } from '../../src/theme';
 
 type TxKind = 'expense' | 'income' | 'savings';
 type Mode = 'add' | 'transfer' | 'recurring';
 
-const BG = require('../../assets/images/backgroud.jpg') as any;
 
 function parseNum(s: string) { return Number(String(s).replace(/[^0-9.-]/g, '') || 0); }
 function formatMoney(n: number, currency?: string) {
@@ -46,24 +42,8 @@ function formatMoney(n: number, currency?: string) {
   catch { return n.toLocaleString(undefined, { maximumFractionDigits: 2 }); }
 }
 
-function omitUndefined<T extends Record<string, any>>(obj: T): T {
-  const out: any = {};
-  for (const [k, v] of Object.entries(obj)) {
-    if (v !== undefined) out[k] = v;
-  }
-  return out as T;
-}
 function safeISO(d: Date): string {
   try { return d.toISOString(); } catch { return new Date().toISOString(); }
-}
-
-async function addTransactionDoc(uid: string, data: any) {
-  const payload = omitUndefined({
-    ...data,
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  });
-  return addDoc(collection(db, 'users', uid, 'transactions'), payload);
 }
 
 async function addOneOffTransactionAndUpdateBalance(
@@ -96,18 +76,16 @@ async function addOneOffTransactionAndUpdateBalance(
   await batch.commit();
 }
 
-async function addRecurringTransaction(uid: string, data: any) {
-  return addTransactionDoc(uid, omitUndefined({ ...data, isRecurring: true }));
-}
-
-const Card: React.FC<{ style?: any; children: React.ReactNode }> = ({ style, children }) => (
+const Card: React.FC<{ style?: any; children: React.ReactNode }> = ({ style, children }) => {
+  const theme = useTheme();
+  return (
   <View
     style={[
       {
-        backgroundColor: 'rgba(255,255,255,0.08)',
+        backgroundColor: theme.colors.card,
         borderRadius: theme.radius.xl,
         borderWidth: 1,
-        borderColor: 'rgba(255,255,255,0.22)',
+        borderColor: theme.colors.track,
         padding: theme.spacing(2),
       },
       style,
@@ -115,37 +93,46 @@ const Card: React.FC<{ style?: any; children: React.ReactNode }> = ({ style, chi
   >
     {children}
   </View>
-);
-const Label: React.FC<{ children: React.ReactNode; style?: any }> = ({ children, style }) => (
+  );
+};
+const Label: React.FC<{ children: React.ReactNode; style?: any }> = ({ children, style }) => {
+  const theme = useTheme();
+  return (
   <Text style={[{ color: theme.colors.subtext, marginTop: 6 }, style]}>{children}</Text>
-);
-const PrimaryButton: React.FC<{ title: string; onPress?: () => void; disabled?: boolean }> = ({ title, onPress, disabled }) => (
+  );
+};
+const PrimaryButton: React.FC<{ title: string; onPress?: () => void; disabled?: boolean }> = ({ title, onPress, disabled }) => {
+  const theme = useTheme();
+  return (
   <Pressable
     onPress={disabled ? undefined : onPress}
     style={{
-      backgroundColor: 'rgba(255,255,255,0.10)',
+      backgroundColor: disabled ? theme.colors.cardHigh : theme.colors.accent,
       borderRadius: theme.radius.xl,
       paddingVertical: theme.spacing(1.5),
       borderWidth: 1,
-      borderColor: disabled ? 'rgba(255,255,255,0.18)' : theme.colors.accent,
-      opacity: disabled ? 0.7 : 1,
+      borderColor: disabled ? theme.colors.track : theme.colors.accent,
+      opacity: 1,
       marginTop: 6,
     }}
   >
-    <Text style={{ color: theme.colors.primary, textAlign: 'center', fontWeight: '700' }}>{title}</Text>
+    <Text style={{ color: disabled ? theme.colors.subtext : theme.colors.onAccent, textAlign: 'center', fontWeight: '700' }}>{title}</Text>
   </Pressable>
-);
+  );
+};
 const TextField: React.FC<{
   value: string; onChangeText: (t: string) => void; placeholder?: string;
   keyboardType?: 'default' | 'numeric'; style?: any;
-}> = ({ value, onChangeText, placeholder, keyboardType = 'default', style }) => (
+}> = ({ value, onChangeText, placeholder, keyboardType = 'default', style }) => {
+  const theme = useTheme();
+  return (
   <TextInput
     value={value} onChangeText={onChangeText} placeholder={placeholder} keyboardType={keyboardType}
     placeholderTextColor={theme.colors.subtext}
     style={[
       {
-        backgroundColor: 'rgba(0,0,0,0.35)',
-        borderColor: 'rgba(255,255,255,0.22)',
+        backgroundColor: theme.colors.inputBg,
+        borderColor: theme.colors.track,
         borderWidth: 1,
         borderRadius: theme.radius.lg,
         padding: theme.spacing(2),
@@ -154,34 +141,42 @@ const TextField: React.FC<{
       style,
     ]}
   />
-);
-const Chip: React.FC<{ active?: boolean; label: string; onPress?: () => void }> = ({ active, label, onPress }) => (
+  );
+};
+const Chip: React.FC<{ active?: boolean; label: string; onPress?: () => void }> = ({ active, label, onPress }) => {
+  const theme = useTheme();
+  return (
   <Pressable
     onPress={onPress}
     style={{
       paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1,
-      borderColor: active ? theme.colors.accent : 'rgba(255,255,255,0.25)',
-      backgroundColor: active ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.25)', marginRight: 8,
+      borderColor: active ? theme.colors.accent : theme.colors.track,
+      backgroundColor: active ? theme.colors.selected : theme.colors.card, marginRight: 8,
     }}
   >
     <Text style={{ color: theme.colors.text, fontWeight: active ? '700' : '500' }}>{label}</Text>
   </Pressable>
-);
+  );
+};
 const AccountPills: React.FC<{ value: string | null; onChange: (id: string) => void; accounts: any[] }>
-  = ({ value, onChange, accounts }) => (
+  = ({ value, onChange, accounts }) => {
+  const theme = useTheme();
+  return (
   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
     {accounts.map((a) => (
       <Pressable key={a.id} onPress={() => onChange(a.id)} style={{
         paddingVertical: 8, paddingHorizontal: 12, borderRadius: 999, borderWidth: 1,
-        borderColor: value === a.id ? theme.colors.accent : 'rgba(255,255,255,0.25)',
-        backgroundColor: value === a.id ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.25)',
+        borderColor: value === a.id ? theme.colors.accent : theme.colors.track,
+        backgroundColor: value === a.id ? theme.colors.selected : theme.colors.card,
       }}>
         <Text style={{ color: theme.colors.text }}>{a.name}</Text>
       </Pressable>
     ))}
   </ScrollView>
-);
+  );
+};
 const Segmented: React.FC<{ mode: Mode; onChange: (m: Mode) => void; }> = ({ mode, onChange }) => {
+  const theme = useTheme();
   const items: { key: Mode; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
     { key: 'add', label: 'Add', icon: 'add' },
     { key: 'transfer', label: 'Transfer', icon: 'swap-horizontal' },
@@ -189,15 +184,15 @@ const Segmented: React.FC<{ mode: Mode; onChange: (m: Mode) => void; }> = ({ mod
   ];
   return (
     <View style={{
-      flexDirection: 'row', backgroundColor: 'rgba(0,0,0,0.35)', borderRadius: 999,
-      padding: 4, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)',
+      flexDirection: 'row', backgroundColor: theme.colors.inputBg, borderRadius: 999,
+      padding: 4, borderWidth: 1, borderColor: theme.colors.track,
     }}>
       {items.map((it) => {
         const active = it.key === mode;
         return (
           <Pressable key={it.key} onPress={() => onChange(it.key)} style={{
             flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
-            paddingVertical: 10, borderRadius: 999, backgroundColor: active ? 'rgba(255,255,255,0.10)' : 'transparent',
+            paddingVertical: 10, borderRadius: 999, backgroundColor: active ? theme.colors.selected : 'transparent',
             borderWidth: active ? 1 : 0, borderColor: active ? theme.colors.accent : 'transparent',
           }}>
             <Ionicons name={it.icon} size={16} color={theme.colors.text} />
@@ -217,6 +212,7 @@ function CategoryDropdown({
   value: string;
   onChange: (name: string) => void;
 }) {
+  const theme = useTheme();
   const [open, setOpen] = useState(false);
   const filtered = categories.filter(c => c.type === kind);
   const label = value || 'Select category';
@@ -227,7 +223,7 @@ function CategoryDropdown({
         onPress={() => setOpen(true)}
         style={{
           flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 12, paddingHorizontal: 12,
-          borderRadius: 10, backgroundColor: 'rgba(0,0,0,0.35)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)',
+          borderRadius: 10, backgroundColor: theme.colors.inputBg, borderWidth: 1, borderColor: theme.colors.track,
         }}
       >
         <Text style={{ color: theme.colors.text }}>{label}</Text>
@@ -238,7 +234,7 @@ function CategoryDropdown({
         <Pressable onPress={() => setOpen(false)} style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.55)', justifyContent: 'center', padding: 16 }}>
           <Pressable
             onPress={(e) => e.stopPropagation()}
-            style={{ backgroundColor: 'rgba(18,18,18,0.95)', borderRadius: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.22)' }}
+            style={{ backgroundColor: theme.colors.card, borderRadius: 16, borderWidth: 1, borderColor: theme.colors.track }}
           >
             {filtered.map((c, idx) => (
               <Pressable
@@ -246,7 +242,7 @@ function CategoryDropdown({
                 onPress={() => { onChange(c.name); setOpen(false); }}
                 style={{
                   paddingVertical: 14, paddingHorizontal: 16,
-                  borderTopWidth: idx === 0 ? 0 : 1, borderColor: 'rgba(255,255,255,0.12)',
+                  borderTopWidth: idx === 0 ? 0 : 1, borderColor: theme.colors.track,
                 }}
               >
                 <Text style={{ color: theme.colors.text }}>{c.name}</Text>
@@ -265,13 +261,14 @@ function CategoryDropdown({
 }
 
 function DateField({ value, onChange }: { value: Date; onChange: (d: Date) => void }) {
+  const theme = useTheme();
   const [show, setShow] = useState(false);
   return (
     <>
       <Pressable
         onPress={() => setShow(true)}
         style={{
-          backgroundColor: 'rgba(0,0,0,0.35)', borderColor: 'rgba(255,255,255,0.22)',
+          backgroundColor: theme.colors.inputBg, borderColor: theme.colors.track,
           borderWidth: 1, borderRadius: theme.radius.lg, padding: theme.spacing(2),
         }}
       >
@@ -285,6 +282,8 @@ function DateField({ value, onChange }: { value: Date; onChange: (d: Date) => vo
           value={value}
           mode="datetime"
           display={Platform.OS === 'ios' ? 'inline' : 'default'}
+          themeVariant={theme.dark ? 'dark' : 'light'}
+          accentColor={theme.colors.accent}
           onChange={(_, d) => {
             if (Platform.OS !== 'ios') setShow(false);
             if (d) onChange(d);
@@ -296,6 +295,7 @@ function DateField({ value, onChange }: { value: Date; onChange: (d: Date) => vo
 }
 
 export default function AddScreen() {
+  const theme = useTheme();
   const { user } = useAuth();
   const uid = user?.uid!;
   const { accounts = [] } = useAccounts(uid) as any;
@@ -368,7 +368,7 @@ export default function AddScreen() {
   const [subName, setSubName] = useState('');
   const [subAmount, setSubAmount] = useState('');
   const [subFreq, setSubFreq] = useState<'weekly' | 'monthly' | 'yearly'>('monthly');
-  const [subDayOfMonth, setSubDayOfMonth] = useState('1');
+  const [subDayOfMonth, setSubDayOfMonth] = useState('');
   const [subCategory, setSubCategory] = useState('');
   const [subStartDate, setSubStartDate] = useState<Date>(new Date());
 
@@ -384,18 +384,17 @@ export default function AddScreen() {
     if (!subCategory) return Alert.alert('Choose category', 'Pick a category.');
     if (!(amt > 0)) return Alert.alert('Invalid amount', 'Enter a positive number.');
 
-    const recurring =
-      subFreq === 'monthly'
-        ? { frequency: 'monthly', dayOfMonth: Math.max(1, Math.min(31, parseNum(subDayOfMonth))) }
-        : { frequency: subFreq };
+    const chosenDay = subFreq === 'monthly' ? parseNum(subDayOfMonth) : 0;
+    const dayOfMonth = chosenDay ? Math.max(1, Math.min(31, Math.trunc(chosenDay))) : subStartDate.getDate();
+    const recurring = subFreq === 'weekly' ? { frequency: subFreq } : { frequency: subFreq, dayOfMonth };
 
     try {
-      await addRecurringTransaction(uid, {
+      await addSubscription(uid, {
         accountId: subAccountId,
         kind: 'expense',
         amount: -Math.abs(amt),
         category: subCategory,
-        note: subName.trim() || undefined,
+        note: subName.trim(),
         date: safeISO(subStartDate),
         recurring,
       });
@@ -403,7 +402,7 @@ export default function AddScreen() {
       setSubName('');
       setSubAmount('');
       setSubFreq('monthly');
-      setSubDayOfMonth('1');
+      setSubDayOfMonth('');
       setSubCategory('');
       setSubStartDate(new Date());
       Alert.alert('Saved', 'Subscription added');
@@ -413,16 +412,13 @@ export default function AddScreen() {
   }
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={{ flex: 1, backgroundColor: '#000' }}>
-      <ImageBackground source={BG} resizeMode="cover" style={{ flex: 1 }}>
-        <LinearGradient colors={['rgba(0,0,0,0.60)', 'rgba(0,0,0,0.85)']} style={{ flex: 1 }}>
-          <StatusBar style="light" translucent backgroundColor="transparent" />
+    <Page>
 
           <KeyboardAvoidingView behavior={Platform.select({ ios: 'padding', android: undefined })} style={{ flex: 1 }}>
             <ScrollView contentContainerStyle={{ padding: theme.spacing(2), gap: theme.spacing(2), paddingBottom: theme.spacing(8) }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <Ionicons name="add-circle-outline" size={22} color={theme.colors.text} />
-                <Text style={{ color: theme.colors.text, fontSize: 22, fontWeight: '800' }}>Quick Add</Text>
+                <Text style={{ color: theme.colors.text, fontSize: 22, fontFamily: theme.font.bold }}>Quick Add</Text>
               </View>
 
               <Segmented mode={mode} onChange={setMode} />
@@ -508,8 +504,8 @@ export default function AddScreen() {
                       value={subDayOfMonth}
                       onChangeText={setSubDayOfMonth}
                       keyboardType="numeric"
-                      placeholder="Day of month (1-31)"
-                      style={{ width: 180, marginTop: 8 }}
+                      placeholder="Later payments on day (blank: same day as the first)"
+                      style={{ marginTop: 8 }}
                     />
                   )}
 
@@ -534,8 +530,6 @@ export default function AddScreen() {
               </View>
             </ScrollView>
           </KeyboardAvoidingView>
-        </LinearGradient>
-      </ImageBackground>
-    </SafeAreaView>
+        </Page>
   );
 }
